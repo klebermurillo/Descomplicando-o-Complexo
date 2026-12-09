@@ -1,0 +1,130 @@
+[
+  {
+    "id": "01-web",
+    "title": "Começando pela web",
+    "description": "Entenda como a web funciona e prepare seu primeiro projeto.",
+    "lessons": [
+      {"title": "Como um site chega até você", "content": "O navegador pede uma página a um servidor e recebe arquivos como HTML, CSS e JavaScript. O HTML organiza o conteúdo, o CSS cuida da apresentação e o JavaScript adiciona comportamento.\n\nUm front-end roda no navegador. Um back-end pode guardar dados, autenticar pessoas e aplicar regras no servidor. Neste curso você construirá o front-end de uma loja; dados reais e segurança exigem um servidor."},
+      {"title": "Seu primeiro arquivo", "content": "Crie uma pasta para o projeto e nela um arquivo index.html. Abra-o no navegador. Experimente este exemplo:\n\n<!doctype html>\n<html lang=\"pt-BR\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Minha loja</title>\n</head>\n<body>\n  <h1>Minha primeira loja</h1>\n  <p>Bem-vindo!</p>\n</body>\n</html>\n\nAltere o texto, salve e recarregue a página. O atributo lang ajuda leitores de tela a identificar o idioma."},
+      {"title": "Pratique", "content": "Crie uma pasta chamada loja e um index.html com o nome da sua loja, um título e uma descrição. Abra o arquivo no navegador e teste uma alteração. Guarde essa pasta: você continuará usando-a nos próximos módulos."}
+    ],
+    "quiz": [
+      {"question": "Qual tecnologia organiza o conteúdo de uma página?", "options": ["HTML", "CSS", "Um banco de dados"], "answer": 0, "explanation": "HTML descreve a estrutura e o conteúdo da página."},
+      {"question": "Onde o front-end é executado?", "options": ["No navegador", "Somente no banco de dados", "Somente no servidor"], "answer": 0, "explanation": "O front-end é executado no navegador da pessoa usuária."},
+      {"question": "O que é necessário para proteger contas reais de uma loja?", "options": ["Apenas esconder botões com CSS", "Um servidor que valide acesso e credenciais", "Um título na página"], "answer": 1, "explanation": "O servidor precisa autenticar e autorizar as ações; o navegador sozinho não é confiável."}
+    ],
+    "summary": "A web troca arquivos entre navegador e servidor. HTML estrutura, CSS apresenta e JavaScript adiciona comportamento. O front-end roda no navegador; autenticação e dados reais dependem de um servidor. Um projeto pode começar com index.html."
+  },
+  {
+    "id": "02-html",
+    "title": "HTML: estrutura e formulários",
+    "description": "Organize páginas acessíveis e crie formulários de cadastro.",
+    "lessons": [
+      {"title": "Conteúdo com significado", "content": "Use header para o cabeçalho, nav para navegação, main para o conteúdo principal e footer para o rodapé. Organize títulos em ordem, começando pelo h1. Links navegam; botões executam ações.\n\n<main>\n  <h1>Produtos</h1>\n  <article>\n    <h2>Caderno</h2>\n    <p>Um caderno para suas ideias.</p>\n    <a href=\"produto.html\">Ver detalhes</a>\n  </article>\n</main>"},
+      {"title": "Formulários acessíveis", "content": "Associe cada label ao id de seu campo. Use tipos adequados e required para ajudar no preenchimento. Não use placeholder como único rótulo.\n\n<form>\n  <label for=\"email\">E-mail</label>\n  <input id=\"email\" name=\"email\" type=\"email\" required>\n  <label for=\"senha\">Senha</label>\n  <input id=\"senha\" name=\"senha\" type=\"password\" minlength=\"8\" required>\n  <button type=\"submit\">Entrar</button>\n</form>\n\nA validação do navegador ajuda, mas não substitui a validação no servidor."},
+      {"title": "Pratique", "content": "Na pasta loja, adicione uma navegação, uma lista de produtos e uma página de cadastro com nome, e-mail e senha. Navegue pelos campos usando Tab e confira se cada campo tem um rótulo visível."}
+    ],
+    "quiz": [
+      {"question": "Qual elemento identifica o conteúdo principal?", "options": ["main", "span", "br"], "answer": 0, "explanation": "main identifica a região principal do documento."},
+      {"question": "Como associar um rótulo a um campo?", "options": ["Usando for no label e o mesmo id no input", "Usando apenas placeholder", "Escondendo o label"], "answer": 0, "explanation": "O for do label deve corresponder ao id do campo."},
+      {"question": "A validação HTML substitui a validação do servidor?", "options": ["Sim", "Não", "Somente para senhas"], "answer": 1, "explanation": "Dados enviados pelo navegador também devem ser validados no servidor."}
+    ],
+    "summary": "Elementos semânticos organizam a página e facilitam a navegação. Links navegam e botões executam ações. Campos precisam de rótulos associados e tipos adequados. A validação no navegador complementa, mas não substitui, a do servidor."
+  },
+  {
+    "id": "03-css",
+    "title": "CSS: visual e responsividade",
+    "description": "Estilize a loja e adapte o layout a diferentes telas.",
+    "lessons": [
+      {"title": "Seletores e caixa", "content": "Crie style.css e ligue-o no head com <link rel=\"stylesheet\" href=\"style.css\">. Seletores escolhem elementos e declarações definem propriedades. Cada elemento ocupa uma caixa com conteúdo, padding, borda e margem.\n\n* { box-sizing: border-box; }\nbody { margin: 0; font-family: sans-serif; }\n.card { padding: 1rem; border: 1px solid #ccc; border-radius: 0.5rem; }"},
+      {"title": "Layouts flexíveis", "content": "Flexbox é útil para alinhar itens em uma direção; Grid organiza linhas e colunas. Evite tamanhos fixos que transbordem em celulares.\n\n.produtos {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\n  gap: 1rem;\n}\nimg { max-width: 100%; height: auto; }\n@media (max-width: 600px) {\n  nav { display: flex; flex-direction: column; }\n}\n\nTeste larguras pequenas e verifique contraste, foco visível e legibilidade."},
+      {"title": "Pratique", "content": "Crie cartões para os produtos, organize-os em uma grade e estilize o formulário. Redimensione o navegador até a largura de um celular e corrija qualquer rolagem horizontal indesejada."}
+    ],
+    "quiz": [
+      {"question": "Qual propriedade cria uma grade?", "options": ["display: grid", "position: fixed", "font-weight: grid"], "answer": 0, "explanation": "display: grid ativa o layout CSS Grid."},
+      {"question": "O que uma media query permite?", "options": ["Adaptar estilos conforme características da tela", "Salvar usuários", "Criar senhas"], "answer": 0, "explanation": "Media queries aplicam estilos sob condições como a largura da tela."},
+      {"question": "Para que serve box-sizing: border-box?", "options": ["Inclui padding e borda na largura definida", "Esconde a borda", "Adiciona um banco de dados"], "answer": 0, "explanation": "Com border-box, largura e altura incluem padding e borda."}
+    ],
+    "summary": "CSS aplica estilos a elementos selecionados. O modelo de caixa inclui conteúdo, padding, borda e margem. Flexbox e Grid criam layouts flexíveis; media queries e imagens fluidas ajudam na responsividade. Teste também contraste e foco."
+  },
+  {
+    "id": "04-js",
+    "title": "JavaScript: interação",
+    "description": "Dê vida à página com variáveis, eventos e manipulação do DOM.",
+    "lessons": [
+      {"title": "Dados e decisões", "content": "JavaScript usa variáveis para guardar valores, arrays para listas e objetos para agrupar propriedades. Funções organizam ações; if toma decisões.\n\nconst produtos = [{ nome: 'Caderno', preco: 25 }];\nfunction formatarPreco(valor) {\n  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });\n}\nif (produtos.length > 0) {\n  console.log(formatarPreco(produtos[0].preco));\n}\n\nUse as ferramentas de desenvolvedor do navegador para ver mensagens e erros."},
+      {"title": "DOM e eventos", "content": "O DOM representa a página. Selecione elementos e responda a eventos; use textContent para inserir texto sem interpretá-lo como HTML.\n\nconst botao = document.querySelector('#adicionar');\nconst mensagem = document.querySelector('#mensagem');\nbotao.addEventListener('click', () => {\n  mensagem.textContent = 'Produto adicionado!';\n});\n\nCarregue seu arquivo com <script src=\"app.js\" defer></script> no head para executar o código após a leitura do HTML."},
+      {"title": "Pratique", "content": "Adicione um botão a cada produto e exiba uma mensagem ao clicar. Depois, mantenha um array de produtos selecionados e apresente o total formatado em reais. Abra o console e corrija os erros encontrados."}
+    ],
+    "quiz": [
+      {"question": "Qual estrutura guarda uma lista de produtos?", "options": ["Array", "Uma regra CSS", "Um atributo alt"], "answer": 0, "explanation": "Arrays armazenam listas de valores."},
+      {"question": "Como reagir a um clique?", "options": ["addEventListener('click', ...)", "display: click", "Somente com um título"], "answer": 0, "explanation": "Um ouvinte de evento executa uma função quando o evento acontece."},
+      {"question": "Qual propriedade insere texto sem interpretá-lo como HTML?", "options": ["textContent", "innerHTML", "href"], "answer": 0, "explanation": "textContent trata o valor como texto."}
+    ],
+    "summary": "JavaScript usa variáveis, arrays, objetos, funções e condicionais. O DOM permite consultar e atualizar a página, e eventos respondem às ações das pessoas. Use textContent para texto e o console para investigar erros."
+  },
+  {
+    "id": "05-formularios",
+    "title": "Cadastro, login e estado",
+    "description": "Implemente fluxos de interface e entenda seus limites de segurança.",
+    "lessons": [
+      {"title": "Interações de formulário", "content": "Ouça o evento submit para validar e mostrar mensagens. preventDefault impede a navegação automática quando você controla o envio. Use mensagens claras, associe erros aos campos e mantenha o foco utilizável pelo teclado.\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  if (!form.checkValidity()) {\n    form.reportValidity();\n    return;\n  }\n  mensagem.textContent = 'Dados prontos para envio.';\n});"},
+      {"title": "Estado e segurança", "content": "Estado é a informação que a interface precisa lembrar, como itens no carrinho ou a tela aberta. localStorage pode guardar dados não sensíveis no navegador, mas pode ser alterado pela pessoa usuária e não protege senhas.\n\nUm cadastro e login reais precisam enviar dados por HTTPS a um servidor. O servidor valida os dados, armazena senhas com hash apropriado e controla sessões. Não armazene senhas em localStorage nem confie nele para definir permissões."},
+      {"title": "Pratique", "content": "Crie telas de cadastro e login com validação e mensagens. Simule a troca de tela sem salvar senhas. Guarde apenas o carrinho em localStorage e recupere-o após recarregar a página. Deixe explícito na interface que o login é uma demonstração até existir um servidor."}
+    ],
+    "quiz": [
+      {"question": "O que preventDefault faz no envio de um formulário?", "options": ["Impede a ação padrão do evento", "Protege a senha no servidor", "Cria uma conta"], "answer": 0, "explanation": "preventDefault impede a ação padrão, permitindo controlar o envio."},
+      {"question": "É seguro guardar senhas em localStorage?", "options": ["Não", "Sim", "Sim, se o botão estiver escondido"], "answer": 0, "explanation": "localStorage não é um lugar seguro para senhas."},
+      {"question": "Quem deve validar e autorizar um login real?", "options": ["O servidor", "Somente o CSS", "Somente localStorage"], "answer": 0, "explanation": "O servidor deve autenticar e verificar permissões."}
+    ],
+    "summary": "Formulários podem ser validados no navegador e devem comunicar erros claramente. Estado representa os dados da interface. localStorage serve apenas para dados não sensíveis e não é uma fronteira de segurança. Contas reais precisam de servidor e HTTPS."
+  },
+  {
+    "id": "06-animacoes",
+    "title": "Animações e experiência",
+    "description": "Crie movimento útil, respeitando acessibilidade e desempenho.",
+    "lessons": [
+      {"title": "Transições e animações", "content": "Transições suavizam mudanças de estado; keyframes descrevem uma sequência. Prefira movimentos discretos e propriedades como transform e opacity.\n\n.botao { transition: transform 160ms ease; }\n.botao:hover { transform: translateY(-2px); }\n@keyframes aparecer {\n  from { opacity: 0; transform: translateY(8px); }\n  to { opacity: 1; transform: translateY(0); }\n}\n.card { animation: aparecer 300ms ease both; }"},
+      {"title": "Movimento acessível", "content": "Nem todas as pessoas toleram movimento. Respeite a preferência de movimento reduzido e mantenha o conteúdo disponível sem animação.\n\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {\n    animation-duration: 0.01ms !important;\n    transition-duration: 0.01ms !important;\n  }\n}\n\nNão dependa de hover para informações essenciais: teste também com teclado e toque."},
+      {"title": "Pratique", "content": "Anime a entrada dos cartões e dê retorno visual ao botão de adicionar. Ative a preferência de movimento reduzido no sistema ou nas ferramentas do navegador e confira se o conteúdo continua acessível."}
+    ],
+    "quiz": [
+      {"question": "O que transition faz?", "options": ["Suaviza uma mudança de propriedade", "Autentica a pessoa", "Salva produtos"], "answer": 0, "explanation": "Uma transição interpola valores durante uma mudança de estado."},
+      {"question": "Qual consulta respeita a preferência por menos movimento?", "options": ["prefers-reduced-motion", "max-password", "color-login"], "answer": 0, "explanation": "prefers-reduced-motion identifica essa preferência do sistema."},
+      {"question": "A informação essencial deve aparecer apenas no hover?", "options": ["Não", "Sim", "Somente em celulares"], "answer": 0, "explanation": "A interface também precisa funcionar por teclado e toque."}
+    ],
+    "summary": "Transitions suavizam mudanças e keyframes descrevem animações. Prefira movimentos discretos, preserve a navegação por teclado e respeite prefers-reduced-motion. O conteúdo deve continuar disponível sem movimento."
+  },
+  {
+    "id": "07-loja",
+    "title": "Projeto: loja do cliente",
+    "description": "Monte catálogo, detalhes e carrinho em uma experiência completa.",
+    "lessons": [
+      {"title": "Planeje a experiência", "content": "Esboce as telas: catálogo, detalhes do produto, carrinho, cadastro e login. Defina um objeto para cada produto com id, nome, descrição e preço. Uma lista local de exemplo permite desenvolver a interface antes de conectar um servidor.\n\nconst produtos = [\n  { id: 1, nome: 'Caderno', descricao: 'Capa simples', preco: 25 }\n];\n\nRenderize os dados com elementos DOM e textContent. Mostre também estados de lista vazia e mensagens de erro."},
+      {"title": "Carrinho e navegação", "content": "Guarde id e quantidade de cada item no carrinho. Calcule o subtotal multiplicando preço por quantidade e some os subtotais. Permita remover e alterar quantidades, sem deixar valores menores que um. Formate o total em reais.\n\nA navegação deve permitir voltar ao catálogo. No protótipo, localStorage pode conservar o carrinho, mas preços, estoque e pedidos reais devem ser recalculados e validados no servidor."},
+      {"title": "Pratique", "content": "Implemente o catálogo e o carrinho. Teste adicionar o mesmo item duas vezes, mudar quantidade, remover o último item, recarregar a página e usar a loja em uma tela estreita. Acrescente links para as telas de cadastro e login demonstrativas."}
+    ],
+    "quiz": [
+      {"question": "Como calcular o subtotal de um item?", "options": ["Preço vezes quantidade", "Preço menos quantidade", "Nome vezes preço"], "answer": 0, "explanation": "Multiplique o preço unitário pela quantidade."},
+      {"question": "Quem deve validar preço e estoque em uma compra real?", "options": ["O servidor", "Somente o carrinho no navegador", "O CSS"], "answer": 0, "explanation": "Valores no navegador podem ser alterados e precisam de validação no servidor."},
+      {"question": "O que mostrar quando o carrinho estiver vazio?", "options": ["Uma mensagem clara e caminho de volta ao catálogo", "Uma página quebrada", "Uma senha"], "answer": 0, "explanation": "Um estado vazio claro orienta a próxima ação da pessoa."}
+    ],
+    "summary": "Um catálogo usa dados de produtos para renderizar cartões e detalhes. O carrinho guarda itens e quantidades, calcula subtotais e oferece remoção. Trate estados vazios e teste em diferentes telas. Em produção o servidor valida preços, estoque e pedidos."
+  },
+  {
+    "id": "08-painel",
+    "title": "Projeto: visão do dono e entrega",
+    "description": "Finalize o protótipo com painel de gestão e revisão de qualidade.",
+    "lessons": [
+      {"title": "Duas visões", "content": "A visão do cliente apresenta catálogo e carrinho. A do dono apresenta um painel para listar, cadastrar e editar produtos. Comece usando dados de demonstração e crie formulários com nome, preço e descrição.\n\nA separação visual não é segurança: trocar uma variável no navegador não deve conceder acesso real. Para uma loja publicada, o servidor precisa verificar a sessão e a permissão do dono em toda operação administrativa."},
+      {"title": "Revise antes de entregar", "content": "Teste a navegação por teclado, rótulos, mensagens de erro, responsividade, carrinho, formulários e movimento reduzido. Confira o console e teste recarregamento e estados vazios.\n\nDocumente como abrir o projeto e o que é simulado. Antes de vender de verdade, integre um back-end com autenticação, autorização, banco de dados, HTTPS e processamento de pedidos e pagamentos seguro. Não armazene dados de pagamento por conta própria no protótipo."},
+      {"title": "Desafio final", "content": "Entregue um protótipo navegável de loja com catálogo, detalhes, carrinho, cadastro, login, visão do cliente e painel do dono. Inclua animações acessíveis. Demonstre criação e edição de produtos com dados locais, identifique claramente as simulações e descreva o que dependerá de um servidor real."}
+    ],
+    "quiz": [
+      {"question": "Esconder o painel com CSS impede acesso administrativo real?", "options": ["Não", "Sim", "Sim, se houver animação"], "answer": 0, "explanation": "A autorização precisa ser verificada pelo servidor em cada operação."},
+      {"question": "Qual teste faz parte da revisão de acessibilidade?", "options": ["Navegar por teclado", "Usar apenas o mouse", "Ignorar mensagens de erro"], "answer": 0, "explanation": "A navegação por teclado ajuda a detectar barreiras de acesso."},
+      {"question": "O que deve ficar explícito no protótipo?", "options": ["Quais recursos são apenas simulações", "Uma senha real de administrador", "Dados reais de pagamento"], "answer": 0, "explanation": "Identificar simulações evita confundir um protótipo com uma loja pronta para produção."}
+    ],
+    "summary": "O projeto final reúne catálogo, carrinho, cadastro, login e painel do dono como protótipo. Teste acessibilidade, responsividade, erros e estados vazios. Segurança, persistência de dados e operações reais exigem validação e autorização no servidor."
+  }
+]
