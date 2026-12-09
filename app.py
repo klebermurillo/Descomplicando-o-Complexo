@@ -5,10 +5,14 @@ import os
 import secrets
 import sqlite3
 import sys
+import time
+from contextlib import contextmanager
 from getpass import getpass
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http import HTTPStatus
 from pathlib import Path
+from socketserver import ThreadingMixIn
 from urllib.parse import urlparse
+from wsgiref.simple_server import WSGIServer, make_server
 
 
 ROOT = Path(__file__).resolve().parent
@@ -16,14 +20,21 @@ DB = ROOT / "curso.db"
 COURSE = json.loads((ROOT / "curso.json").read_text(encoding="utf-8"))
 ITERATIONS = 600_000
 SESSION_SECONDS = 12 * 60 * 60
+LOGIN_ATTEMPTS = 5
+LOGIN_WINDOW = 15 * 60
 SITE_ORIGIN = os.environ.get("SITE_ORIGIN", "http://127.0.0.1:8000").rstrip("/")
 
 
+@contextmanager
 def connect():
     db = sqlite3.connect(DB, timeout=10)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys = ON")
-    return db
+    try:
+        with db:
+            yield db
+    finally:
+        db.close()
 
 
 def password_hash(password):
@@ -40,6 +51,14 @@ def password_matches(password, stored):
 
 def valid_password(password):
     return isinstance(password, str) and 8 <= len(password) <= 256
+
+
+def ensure_login_attempts(db):
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS login_attempts ("
+        "user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, "
+        "attempts INTEGER NOT NULL, expires INTEGER NOT NULL)"
+    )
 
 
 def setup():
@@ -81,22 +100,31 @@ def setup():
     print("Contas criadas. Inicie o site com: python3 app.py")
 
 
-class Handler(BaseHTTPRequestHandler):
+class Handler:
+    def __init__(self, environ):
+        self.path = environ.get("PATH_INFO", "")
+        self.headers = {
+            "Origin": environ.get("HTTP_ORIGIN", ""),
+            "Authorization": environ.get("HTTP_AUTHORIZATION", ""),
+            "X-Requested-With": environ.get("HTTP_X_REQUESTED_WITH", ""),
+            "Content-Length": environ.get("CONTENT_LENGTH", ""),
+        }
+        self.rfile = environ["wsgi.input"]
+        self.response = None
+
     def respond(self, status, data, content_type="application/json; charset=utf-8", headers=None):
         body = json.dumps(data, ensure_ascii=False).encode() if content_type.startswith("application/json") else data
-        self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'self'; base-uri 'none'; frame-ancestors 'none'")
+        response_headers = [
+            ("Cache-Control", "no-store"),
+            ("X-Content-Type-Options", "nosniff"),
+            ("Content-Security-Policy", "default-src 'self'; base-uri 'none'; frame-ancestors 'none'"),
+        ]
+        if status != 204:
+            response_headers.extend([("Content-Type", content_type), ("Content-Length", str(len(body)))])
         if self.headers.get("Origin") == SITE_ORIGIN:
-            self.send_header("Access-Control-Allow-Origin", SITE_ORIGIN)
-            self.send_header("Vary", "Origin")
-        for key, value in (headers or {}).items():
-            self.send_header(key, value)
-        self.end_headers()
-        self.wfile.write(body)
+            response_headers.extend([("Access-Control-Allow-Origin", SITE_ORIGIN), ("Vary", "Origin")])
+        response_headers.extend((headers or {}).items())
+        self.response = (f"{status} {HTTPStatus(status).phrase}", response_headers, [body])
 
     def error(self, status, message):
         self.respond(status, {"error": message})
@@ -111,7 +139,7 @@ class Handler(BaseHTTPRequestHandler):
         token_hash = hashlib.sha256(token.encode()).hexdigest()
         return db.execute(
             "SELECT users.*, sessions.token AS session_token FROM users JOIN sessions ON users.id = sessions.user_id "
-            "WHERE sessions.token = ? AND sessions.expires > unixepoch()", (token_hash,)
+            "WHERE sessions.token = ? AND sessions.expires > ?", (token_hash, int(time.time()))
         ).fetchone()
 
     def read_json(self):
@@ -215,17 +243,31 @@ class Handler(BaseHTTPRequestHandler):
         with connect() as db:
             if path == "/api/login":
                 email, password = data.get("email"), data.get("password")
-                if not isinstance(email, str) or not isinstance(password, str) or len(password) > 256:
+                if not isinstance(email, str) or len(email) > 254 or not isinstance(password, str) or len(password) > 256:
                     self.error(400, "Informe e-mail e senha válidos.")
                     return
+                db.execute("BEGIN IMMEDIATE")
+                ensure_login_attempts(db)
                 user = db.execute("SELECT * FROM users WHERE email = ?", (email.strip().lower(),)).fetchone()
+                now = int(time.time())
+                attempts = db.execute("SELECT attempts, expires FROM login_attempts WHERE user_id = ?",
+                                      (user["id"],)).fetchone() if user else None
+                if attempts and attempts["expires"] > now and attempts["attempts"] >= LOGIN_ATTEMPTS:
+                    self.error(429, "Muitas tentativas. Aguarde 15 minutos e tente novamente.")
+                    return
                 if not user or not password_matches(password, user["password"]):
+                    if user:
+                        count = attempts["attempts"] + 1 if attempts and attempts["expires"] > now else 1
+                        expires = attempts["expires"] if attempts and attempts["expires"] > now else now + LOGIN_WINDOW
+                        db.execute("INSERT OR REPLACE INTO login_attempts VALUES (?, ?, ?)", (user["id"], count, expires))
+                        db.commit()
                     self.error(401, "E-mail ou senha incorretos.")
                     return
                 token = secrets.token_urlsafe(32)
-                db.execute("DELETE FROM sessions WHERE expires <= unixepoch()")
-                db.execute("INSERT INTO sessions VALUES (?, ?, unixepoch() + ?)",
-                           (hashlib.sha256(token.encode()).hexdigest(), user["id"], SESSION_SECONDS))
+                db.execute("DELETE FROM login_attempts WHERE user_id = ?", (user["id"],))
+                db.execute("DELETE FROM sessions WHERE expires <= ?", (now,))
+                db.execute("INSERT INTO sessions VALUES (?, ?, ?)",
+                           (hashlib.sha256(token.encode()).hexdigest(), user["id"], now + SESSION_SECONDS))
                 db.commit()
                 self.respond(200, {"token": token})
                 return
@@ -293,6 +335,8 @@ class Handler(BaseHTTPRequestHandler):
                     self.error(404, "Aluno não encontrado.")
                     return
                 db.execute("DELETE FROM sessions WHERE user_id = ?", (student_id,))
+                ensure_login_attempts(db)
+                db.execute("DELETE FROM login_attempts WHERE user_id = ?", (student_id,))
                 db.commit()
                 self.respond(200, {"ok": True})
                 return
@@ -325,6 +369,31 @@ class Handler(BaseHTTPRequestHandler):
             self.error(404, "Operação não encontrada.")
 
 
+def application(environ, start_response):
+    handler = Handler(environ)
+    method = environ.get("REQUEST_METHOD", "")
+    if not handler.origin_allowed():
+        handler.error(403, "Origem não autorizada.")
+    elif method == "OPTIONS":
+        handler.do_OPTIONS()
+    elif not DB.is_file() and handler.path.startswith("/api/"):
+        handler.error(503, "O servidor ainda não foi configurado.")
+    else:
+        if method == "GET":
+            handler.do_GET()
+        elif method == "POST":
+            handler.do_POST()
+        else:
+            handler.respond(405, {"error": "Método não permitido."}, headers={"Allow": "GET, POST, OPTIONS"})
+    status, headers, body = handler.response
+    start_response(status, headers)
+    return body
+
+
+class LocalServer(ThreadingMixIn, WSGIServer):
+    daemon_threads = True
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "setup":
         setup()
@@ -334,4 +403,4 @@ if __name__ == "__main__":
         sys.exit("Execute primeiro: python3 app.py setup")
     else:
         print("Site disponível em http://127.0.0.1:8000", flush=True)
-        ThreadingHTTPServer(("127.0.0.1", 8000), Handler).serve_forever()
+        make_server("127.0.0.1", 8000, application, server_class=LocalServer).serve_forever()
