@@ -4,7 +4,7 @@ Uma trilha de front-end com oito módulos, aulas práticas, perguntas com corre�
 
 ## Executar localmente
 
-Requisitos: Python 3 e SQLite 3.38 ou superior, disponíveis na instalação do Python. Não são necessários pacotes adicionais.
+Requisitos: Python 3 e SQLite 3.24 ou superior, disponíveis na instalação do Python. Não são necessários pacotes adicionais.
 
 1. Execute `python3 app.py setup` e informe, sem digitá-las no código, as senhas temporárias do administrador e da aluna. O comando cria as contas:
    - Administrador: `quitzau.murillo@gmail.com`
@@ -16,18 +16,31 @@ O aluno responde às perguntas de cada módulo e, ao acertar todas, pode baixar 
 
 O arquivo local `curso.db` contém as contas, sessões, acessos e progresso. Não o publique nem o exclua; mantenha cópias de segurança protegidas. O comando de criação inicial não altera um banco existente.
 
-## GitHub Pages e servidor
+## Publicar gratuitamente
 
-O Pages hospeda somente a interface estática em `docs/`; ele **não executa Python nem armazena as contas**. Para publicar:
+O GitHub Pages hospeda somente a interface em `docs/`. O servidor e o banco ficam em uma conta gratuita do PythonAnywhere:
 
-1. Nas configurações do GitHub Pages, selecione a branch de publicação e a pasta `/docs`. Envie os commits para essa branch.
-2. Em uma máquina separada e persistente, coloque `app.py` e `curso.json`, execute a configuração inicial e mantenha o processo Python em execução. Configure a variável `SITE_ORIGIN` com a origem exata do Pages, sem caminho nem barra final, por exemplo `https://SEU-USUARIO.github.io`.
-3. Disponibilize a API por um proxy reverso HTTPS que encaminhe as requisições para `127.0.0.1:8000`. Configure proteção contra tentativas repetidas de login no proxy, mantenha o sistema atualizado e restrinja o acesso ao banco. O servidor Python sozinho não oferece HTTPS nem limitação de tentativas e **não deve ser exposto diretamente à internet**.
-4. Antes de publicar, configure `SERVER_URL` no início de `docs/app.js` com a origem HTTPS do servidor, sem caminho nem barra final. Os alunos não precisam informar esse endereço. Para testes locais, deixe o valor vazio e abra o site pelo servidor local.
+1. Crie sua conta gratuita no PythonAnywhere e transfira o projeto para uma pasta em seu diretório pessoal. No console do serviço, entre nessa pasta e execute `python3 app.py setup` para criar o banco e definir as senhas iniciais. Para preservar um banco existente, transfira-o de forma privada e não execute `setup` novamente.
+2. Na aba **Web**, crie uma aplicação com **Manual configuration** e uma versão de Python cuja biblioteca SQLite seja 3.24 ou superior. Edite o arquivo WSGI indicado pelo serviço, substituindo seu conteúdo pelo exemplo abaixo e ajustando o nome da pasta e a origem do seu GitHub Pages:
+
+   ```python
+   import os
+   import sys
+
+   project = os.path.expanduser("~/Descomplicando-o-Complexo")
+   sys.path.insert(0, project)
+   os.environ["SITE_ORIGIN"] = "https://SEU-USUARIO.github.io"
+   from app import application
+   ```
+
+3. Na aba **Web**, ative **Force HTTPS** e clique em **Reload**. Use o endereço HTTPS fornecido pelo PythonAnywhere para a API.
+4. No início de `docs/app.js`, configure `SERVER_URL` com a origem HTTPS do PythonAnywhere, sem caminho nem barra final. Nas configurações do GitHub Pages, selecione a branch de publicação e a pasta `/docs`, e envie os commits para essa branch. Os alunos não precisam informar o endereço do servidor. Para testes locais, deixe `SERVER_URL` vazio e abra o site pelo servidor local.
 
 A sessão fica na aba e expira após 12 horas; o sistema não envia e-mails.
 
-Nenhum serviço de hospedagem, proxy, domínio ou certificado está incluído ou configurado neste projeto. Até o servidor ser disponibilizado e configurado, o site publicado no Pages não conseguirá autenticar pessoas.
+O plano gratuito do PythonAnywhere tem limites e a aplicação precisa ser renovada periodicamente na mesma conta. Ele disponibiliza SQLite, mas não o recomenda para produção: faça backups privados regulares usando o mecanismo de backup do SQLite e acompanhe o uso de espaço. Após cinco senhas incorretas para uma conta, o login dessa conta fica temporariamente bloqueado por até 15 minutos. Até o servidor ser configurado, o site no Pages não conseguirá autenticar pessoas.
+
+O servidor local não oferece HTTPS e **não deve ser exposto diretamente à internet**.
 
 **Visibilidade:** como as aulas e respostas estão versionadas neste repositório, elas poderão ser consultadas por qualquer pessoa se ele for público. A liberação controla o acesso pela aplicação, não a leitura dos arquivos públicos do GitHub.
 
