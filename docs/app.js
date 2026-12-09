@@ -87,7 +87,7 @@ function renderNavigation() {
   if (!user) return;
   if (!user.mustChange) {
     navigation.append(button("Módulos", dashboard, "text"));
-    navigation.append(button("Laboratório", labPage, "text"));
+    navigation.append(button("Laboratório", () => labPage(), "text"));
     if (user.role === "admin") navigation.append(button("Alunos", students, "text"));
   }
   navigation.append(button("Minha senha", passwordPage, "text"), button("Sair", logout, "text"));
@@ -212,11 +212,12 @@ async function modulePage(id) {
     content.append(button("← Voltar aos módulos", dashboard, "text"),
       el("p", {class: "eyebrow"}, "Aula de front-end"),
       el("h1", {}, module.title), el("p", {class: "muted"}, module.description),
-      button("Abrir laboratório de código", labPage, "secondary"));
+      button("Abrir laboratório de código", () => labPage(), "secondary"));
     module.lessons.forEach((lesson, index) => content.append(
       el("section", {class: "panel lesson"}, el("p", {class: "eyebrow"}, `Aula ${index + 1}`),
         el("h2", {}, lesson.title), el("div", {class: "lesson-text"}, lesson.content))
     ));
+    if (PRACTICAS[id]) content.append(practiceSection(module, PRACTICAS[id]));
     if (modules.find(item => item.id === id)?.completed) {
       const feedback = messageBox();
       content.append(el("div", {class: "panel lesson stack"}, button("Baixar resumo", () => downloadSummary(module.id, feedback)), feedback));
@@ -231,13 +232,43 @@ async function modulePage(id) {
   }
 }
 
-function labPage() {
+function practiceSection(module, practice) {
+  const feedback = messageBox();
+  const answer = el("input", {type: "text", "aria-label": "Complete o código", autocomplete: "off", spellcheck: false,
+    oninput: () => { feedback.textContent = ""; }});
+  const form = el("form", {class: "stack", onsubmit: event => {
+    event.preventDefault();
+    const value = answer.value.trim();
+    if (!value) return showMessage(feedback, "Preencha o espaço antes de conferir.");
+    if (practice.answers.includes(value)) showMessage(feedback, `Correto! ${practice.explanation}`, "success");
+    else showMessage(feedback, "Ainda não é essa resposta. Confira o enunciado e tente novamente.");
+  }},
+    el("p", {}, practice.prompt),
+    el("pre", {class: "exercise-code"}, practice.before, answer, practice.after),
+    feedback,
+    el("div", {class: "actions"},
+      el("button", {type: "submit", class: "button"}, "Conferir resposta"),
+      button("Mostrar resposta", () => showMessage(feedback, `Resposta: ${practice.answers[0]}. ${practice.explanation}`, "success"), "secondary"))
+  );
+  return el("section", {class: "panel lesson stack"},
+    el("p", {class: "eyebrow"}, "Pratique escrevendo código"),
+    el("h2", {}, "Complete o código"),
+    form,
+    el("h3", {}, "Experimente no editor"),
+    el("p", {}, practice.challenge),
+    button("Editar exemplo e ver prévia", () => labPage(module), "secondary"),
+    el("p", {class: "muted"}, "Esta prática é opcional. O quiz abaixo continua valendo para a conclusão do módulo.")
+  );
+}
+
+function labPage(module = null) {
   leaveLab();
   viewVersion++;
   const feedback = messageBox();
-  const key = `curso-lab-${user.email}`;
+  const practice = module ? PRACTICAS[module.id] : null;
+  const key = `curso-lab-${user.email}${practice ? `-exemplo-${module.id}` : ""}`;
   const dataKey = `${key}-dados`;
-  const initial = {
+  const initial = practice ? {html: practice.html, css: practice.css, js: practice.js} : {
     html: '<main class="cartao">\n  <h1>Minha loja</h1>\n  <p>Meu primeiro projeto.</p>\n  <button id="botao">Clique aqui</button>\n  <p id="mensagem"></p>\n</main>',
     css: "body { font-family: sans-serif; background: #0a1420; color: #e7eef4; padding: 2rem; }\n.cartao { background: #182b36; padding: 2rem; border-radius: 1rem; }\nbutton { background: #75e1c4; color: #09241d; padding: .75rem; cursor: pointer; }",
     js: "document.querySelector('#botao').addEventListener('click', () => {\n  document.querySelector('#mensagem').textContent = 'Olá, mundo!';\n});"
@@ -333,15 +364,21 @@ function labPage() {
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
     }, "secondary")
   );
+  const restore = practice ? button("Restaurar código do exemplo", () => {
+    if (!confirm("Substituir as alterações deste exemplo pelo código inicial?")) return;
+    for (const type of ["html", "css", "js"]) editors[type].value = initial[type];
+    save();
+  }, "secondary") : null;
   app.replaceChildren(
+    ...(practice ? [button("← Voltar ao módulo", () => modulePage(module.id), "text")] : []),
     el("p", {class: "eyebrow"}, "Seu espaço de prática"),
-    el("h1", {}, "Laboratório de código"),
-    el("p", {class: "muted"}, "Escreva ou importe HTML, CSS e JavaScript. A prévia é atualizada automaticamente."),
+    el("h1", {}, practice ? `Experimente: ${module.title}` : "Laboratório de código"),
+    el("p", {class: "muted"}, practice ? practice.challenge : "Escreva ou importe HTML, CSS e JavaScript. A prévia é atualizada automaticamente."),
     el("p", {class: "notice"}, "O código e os dados simulados ficam apenas neste navegador. Não use senhas nem dados reais. Requisições e recursos externos são bloqueados; links podem navegar dentro da prévia."),
     el("div", {class: "panel stack"},
       el("label", {class: "field lab-upload"}, "Importar arquivos .html, .css ou .js", upload),
       grid,
-      el("div", {class: "actions"}, button("Atualizar prévia", preview), ...downloads),
+      el("div", {class: "actions"}, button("Atualizar prévia", preview), restore, ...downloads),
       feedback,
       el("h2", {}, "Prévia"), frame)
   );

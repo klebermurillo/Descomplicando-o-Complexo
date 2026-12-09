@@ -101,6 +101,11 @@ class CourseApiTest(unittest.TestCase):
             self.assertEqual(response.headers["Access-Control-Allow-Origin"], origin)
             self.assertIn("Content-Type", response.headers["Access-Control-Allow-Headers"])
 
+    def test_practice_script_is_served_locally(self):
+        status, content = self.request("/pratica.js")
+        self.assertEqual(status, 200)
+        self.assertIn(b"const PRACTICAS", content)
+
     def test_login_rate_limit_and_expiry(self):
         with app.connect() as db:
             db.execute("INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)",

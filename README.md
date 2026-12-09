@@ -14,6 +14,8 @@ Requisitos: Python 3 e SQLite 3.24 ou superior, disponíveis na instalação do 
 
 O aluno responde às perguntas de cada módulo e, ao acertar todas, pode baixar o resumo. O progresso permanece salvo quando o acesso é retirado e volta a aparecer se o módulo for liberado novamente.
 
+Cada módulo também oferece uma atividade opcional para completar código, com correção imediata e possibilidade de consultar a resposta, e um exemplo editável com prévia. Essas práticas não alteram a conclusão já obtida nem substituem o quiz. O código de cada exemplo é salvo separadamente do projeto livre do laboratório, apenas no navegador.
+
 Os oito módulos originais mantêm seus identificadores, acessos e conclusões anteriores, mesmo com as aulas ampliadas. Os seis novos módulos precisam ser liberados individualmente pelo administrador.
 
 O arquivo local `curso.db` contém as contas, sessões, acessos e progresso. Não o publique nem o exclua; mantenha cópias de segurança protegidas. O comando de criação inicial não altera um banco existente.
@@ -46,7 +48,7 @@ O GitHub Pages hospeda somente a interface em `docs/`. O servidor e o banco fica
 
 A sessão fica na aba e expira após 12 horas; o sistema não envia e-mails.
 
-Ao atualizar uma instalação existente, atualize `app.py` e `curso.json` no PythonAnywhere e clique em **Reload**, sem substituir `curso.db`. Atualize também os arquivos de `docs/` no GitHub Pages, incluindo `preview.js`, para disponibilizar o laboratório.
+Ao atualizar uma instalação existente, atualize `app.py` e `curso.json` no PythonAnywhere e clique em **Reload**, sem substituir `curso.db`. Atualize também os arquivos de `docs/` no GitHub Pages, incluindo `preview.js` e `pratica.js`, para disponibilizar o laboratório e as atividades.
 
 O plano gratuito do PythonAnywhere tem limites e a aplicação precisa ser renovada periodicamente na mesma conta. Ele disponibiliza SQLite, mas não o recomenda para produção: faça backups privados regulares usando o mecanismo de backup do SQLite e acompanhe o uso de espaço. Após cinco senhas incorretas para uma conta, o login dessa conta fica temporariamente bloqueado por até 15 minutos. Até o servidor ser configurado, o site no Pages não conseguirá autenticar pessoas.
 
@@ -57,3 +59,5 @@ O servidor local não oferece HTTPS e **não deve ser exposto diretamente à int
 ## Testes
 
 Execute `python3 -m unittest discover -s tests -v`. Os testes usam um banco temporário e não alteram as contas locais.
+
+Para testar também as atividades de código, execute `node --test tests/test_pratica.js` (requer Node.js).

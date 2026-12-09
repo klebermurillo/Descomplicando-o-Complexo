@@ -171,6 +171,7 @@ class Handler:
         path = urlparse(self.path).path
         static = {"/": ("index.html", "text/html; charset=utf-8"),
                   "/style.css": ("style.css", "text/css; charset=utf-8"),
+                  "/pratica.js": ("pratica.js", "text/javascript; charset=utf-8"),
                   "/app.js": ("app.js", "text/javascript; charset=utf-8"),
                   "/preview.js": ("preview.js", "text/javascript; charset=utf-8")}
         if path in static:
