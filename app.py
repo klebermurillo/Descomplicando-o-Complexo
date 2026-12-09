@@ -117,7 +117,7 @@ class Handler:
         response_headers = [
             ("Cache-Control", "no-store"),
             ("X-Content-Type-Options", "nosniff"),
-            ("Content-Security-Policy", "default-src 'self'; base-uri 'none'; frame-ancestors 'none'"),
+            ("Content-Security-Policy", "default-src 'self'; script-src 'self' blob:; style-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'"),
         ]
         if status != 204:
             response_headers.extend([("Content-Type", content_type), ("Content-Length", str(len(body)))])
@@ -171,7 +171,8 @@ class Handler:
         path = urlparse(self.path).path
         static = {"/": ("index.html", "text/html; charset=utf-8"),
                   "/style.css": ("style.css", "text/css; charset=utf-8"),
-                  "/app.js": ("app.js", "text/javascript; charset=utf-8")}
+                  "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+                  "/preview.js": ("preview.js", "text/javascript; charset=utf-8")}
         if path in static:
             filename, content_type = static[path]
             self.respond(200, (ROOT / "docs" / filename).read_bytes(), content_type)

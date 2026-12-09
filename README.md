@@ -1,6 +1,6 @@
 # Descomplicando o Complexo
 
-Uma trilha de front-end com oito módulos, aulas práticas, perguntas com correção e resumos em texto. O projeto final é um **protótipo** de loja; autenticação, pagamentos e pedidos reais de uma loja exigem um servidor próprio.
+Uma trilha de front-end com 14 módulos, aulas práticas, perguntas com correção e resumos em texto. O projeto final é um **protótipo** de restaurante com cardápio, carrinho, checkout e painéis; autenticação, pagamentos e pedidos reais exigem um servidor próprio.
 
 ## Executar localmente
 
@@ -14,7 +14,15 @@ Requisitos: Python 3 e SQLite 3.24 ou superior, disponíveis na instalação do 
 
 O aluno responde às perguntas de cada módulo e, ao acertar todas, pode baixar o resumo. O progresso permanece salvo quando o acesso é retirado e volta a aparecer se o módulo for liberado novamente.
 
+Os oito módulos originais mantêm seus identificadores, acessos e conclusões anteriores, mesmo com as aulas ampliadas. Os seis novos módulos precisam ser liberados individualmente pelo administrador.
+
 O arquivo local `curso.db` contém as contas, sessões, acessos e progresso. Não o publique nem o exclua; mantenha cópias de segurança protegidas. O comando de criação inicial não altera um banco existente.
+
+## Laboratório de código
+
+Após entrar, abra **Laboratório** no menu ou em um módulo. Edite HTML, CSS e JavaScript nos campos: a prévia é atualizada automaticamente. É possível importar até um arquivo de cada tipo, de até 1 MB cada, e baixar cada campo separadamente. Ao usar os arquivos baixados fora do laboratório, inclua no HTML as referências a `style.css` e `script.js`.
+
+O código e o `localStorage` simulado da prévia são salvos somente no navegador e não são sincronizados entre dispositivos ou entre abas de prévia. A prévia roda isolada da aplicação; requisições e recursos externos são bloqueados, embora links possam navegar dentro dela. Não coloque senhas ou informações reais. Para utilizar imagens, integre dados `data:` ao HTML ou use arquivos locais no projeto fora do laboratório.
 
 ## Publicar gratuitamente
 
@@ -37,6 +45,8 @@ O GitHub Pages hospeda somente a interface em `docs/`. O servidor e o banco fica
 4. No início de `docs/app.js`, configure `SERVER_URL` com a origem HTTPS do PythonAnywhere, sem caminho nem barra final. Nas configurações do GitHub Pages, selecione a branch de publicação e a pasta `/docs`, e envie os commits para essa branch. Os alunos não precisam informar o endereço do servidor. Para testes locais, deixe `SERVER_URL` vazio e abra o site pelo servidor local.
 
 A sessão fica na aba e expira após 12 horas; o sistema não envia e-mails.
+
+Ao atualizar uma instalação existente, atualize `app.py` e `curso.json` no PythonAnywhere e clique em **Reload**, sem substituir `curso.db`. Atualize também os arquivos de `docs/` no GitHub Pages, incluindo `preview.js`, para disponibilizar o laboratório.
 
 O plano gratuito do PythonAnywhere tem limites e a aplicação precisa ser renovada periodicamente na mesma conta. Ele disponibiliza SQLite, mas não o recomenda para produção: faça backups privados regulares usando o mecanismo de backup do SQLite e acompanhe o uso de espaço. Após cinco senhas incorretas para uma conta, o login dessa conta fica temporariamente bloqueado por até 15 minutos. Até o servidor ser configurado, o site no Pages não conseguirá autenticar pessoas.
 

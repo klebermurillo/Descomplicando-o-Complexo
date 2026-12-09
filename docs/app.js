@@ -6,6 +6,8 @@ const navigation = document.querySelector("#navigation");
 let token = sessionStorage.getItem("curso-token") || "";
 let user = null;
 let modules = [];
+let activeLab = null;
+let viewVersion = 0;
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -34,6 +36,13 @@ function messageBox() {
 function showMessage(box, message, type = "error") {
   box.className = `notice ${type}`;
   box.textContent = message;
+}
+
+function leaveLab() {
+  if (!activeLab) return;
+  clearTimeout(activeLab.timer);
+  window.removeEventListener("message", activeLab.receive);
+  activeLab = null;
 }
 
 function serverBase() {
@@ -78,6 +87,7 @@ function renderNavigation() {
   if (!user) return;
   if (!user.mustChange) {
     navigation.append(button("Módulos", dashboard, "text"));
+    navigation.append(button("Laboratório", labPage, "text"));
     if (user.role === "admin") navigation.append(button("Alunos", students, "text"));
   }
   navigation.append(button("Minha senha", passwordPage, "text"), button("Sair", logout, "text"));
@@ -93,11 +103,13 @@ async function logout() {
 }
 
 function loginPage(info = "") {
+  leaveLab();
+  viewVersion++;
   user = null;
   renderNavigation();
   const feedback = messageBox();
   if (info) showMessage(feedback, info);
-  const form = el("form", {class: "panel stack", onsubmit: async event => {
+  const form = el("form", {class: "panel stack login-form", onsubmit: async event => {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
     try {
@@ -109,13 +121,20 @@ function loginPage(info = "") {
       await start();
     } catch (error) { showMessage(feedback, error.message); }
   }},
-    el("div", {}, el("p", {class: "eyebrow"}, "Sua jornada começa aqui"), el("h1", {}, "Aprender pode ser mais simples."), el("p", {class: "muted"}, "Entre para continuar suas aulas de front-end.")),
+    el("div", {}, el("p", {class: "eyebrow"}, "Acesse sua conta"), el("h2", {}, "Bom ter você aqui."), el("p", {class: "muted"}, "Entre para continuar de onde parou.")),
     field("E-mail", "email", "email", {autocomplete: "username"}),
     field("Senha", "password", "password", {autocomplete: "current-password"}),
     feedback,
     el("button", {class: "button", type: "submit"}, "Entrar")
   );
-  app.replaceChildren(el("div", {class: "narrow"}, form));
+  const intro = el("section", {class: "login-intro"},
+    el("p", {class: "eyebrow"}, "Sua jornada começa aqui"),
+    el("h1", {}, "O complexo fica mais simples quando você cria."),
+    el("p", {class: "muted"}, "Aprenda front-end na prática e construa, passo a passo, a interface de uma loja completa."),
+    el("div", {class: "intro-steps"},
+      el("span", {}, "01 / Aprenda"), el("span", {}, "02 / Experimente"), el("span", {}, "03 / Crie"))
+  );
+  app.replaceChildren(el("div", {class: "login-layout"}, intro, form));
 }
 
 async function start() {
@@ -128,6 +147,8 @@ async function start() {
 }
 
 function passwordPage() {
+  leaveLab();
+  const version = ++viewVersion;
   const feedback = messageBox();
   const form = el("form", {class: "panel stack", onsubmit: async event => {
     event.preventDefault();
@@ -135,6 +156,7 @@ function passwordPage() {
     if (data.get("password") !== data.get("confirm")) return showMessage(feedback, "As senhas não coincidem.");
     try {
       await request("/api/password", {current: data.get("current"), password: data.get("password")});
+      if (version !== viewVersion) return;
       user.mustChange = false;
       renderNavigation();
       await dashboard();
@@ -152,8 +174,12 @@ function passwordPage() {
 }
 
 async function dashboard() {
+  leaveLab();
+  const version = ++viewVersion;
   try {
-    modules = await request("/api/modules");
+    const result = await request("/api/modules");
+    if (version !== viewVersion) return;
+    modules = result;
     const grid = el("div", {class: "grid"});
     modules.forEach((module, index) => {
       const card = el("article", {class: `card ${module.available ? "" : "locked"}`},
@@ -165,21 +191,28 @@ async function dashboard() {
     });
     app.replaceChildren(
       el("section", {class: "hero"}, el("p", {class: "eyebrow"}, "Front-end do zero"), el("h1", {}, `Olá, ${user.name}!`),
-        el("p", {}, "Construa seu conhecimento passo a passo e transforme suas ideias em uma loja na web.")),
+        el("p", {}, "Construa seu conhecimento passo a passo e transforme suas ideias em uma loja na web."),
+        el("span", {class: "hero-label"}, "TRILHA PRÁTICA  /  FRONT-END")),
       el("h2", {}, "Sua trilha de aprendizado"),
       el("p", {class: "muted"}, "Cada módulo inclui aulas, uma atividade e um resumo para baixar. O administrador libera os módulos individualmente."),
       grid
     );
-  } catch (error) { app.replaceChildren(el("p", {class: "notice error"}, error.message), button("Tentar novamente", dashboard)); }
+  } catch (error) {
+    if (version === viewVersion) app.replaceChildren(el("p", {class: "notice error"}, error.message), button("Tentar novamente", dashboard));
+  }
 }
 
 async function modulePage(id) {
+  leaveLab();
+  const version = ++viewVersion;
   try {
     const module = await request(`/api/modules/${id}`);
+    if (version !== viewVersion) return;
     const content = el("div", {class: "content"});
     content.append(button("← Voltar aos módulos", dashboard, "text"),
       el("p", {class: "eyebrow"}, "Aula de front-end"),
-      el("h1", {}, module.title), el("p", {class: "muted"}, module.description));
+      el("h1", {}, module.title), el("p", {class: "muted"}, module.description),
+      button("Abrir laboratório de código", labPage, "secondary"));
     module.lessons.forEach((lesson, index) => content.append(
       el("section", {class: "panel lesson"}, el("p", {class: "eyebrow"}, `Aula ${index + 1}`),
         el("h2", {}, lesson.title), el("div", {class: "lesson-text"}, lesson.content))
@@ -193,7 +226,126 @@ async function modulePage(id) {
     app.replaceChildren(content);
     renderQuiz(quiz, module, 0, Array(module.quiz.length).fill(null));
     window.scrollTo(0, 0);
-  } catch (error) { app.replaceChildren(el("p", {class: "notice error"}, error.message), button("Voltar aos módulos", dashboard)); }
+  } catch (error) {
+    if (version === viewVersion) app.replaceChildren(el("p", {class: "notice error"}, error.message), button("Voltar aos módulos", dashboard));
+  }
+}
+
+function labPage() {
+  leaveLab();
+  viewVersion++;
+  const feedback = messageBox();
+  const key = `curso-lab-${user.email}`;
+  const dataKey = `${key}-dados`;
+  const initial = {
+    html: '<main class="cartao">\n  <h1>Minha loja</h1>\n  <p>Meu primeiro projeto.</p>\n  <button id="botao">Clique aqui</button>\n  <p id="mensagem"></p>\n</main>',
+    css: "body { font-family: sans-serif; background: #0a1420; color: #e7eef4; padding: 2rem; }\n.cartao { background: #182b36; padding: 2rem; border-radius: 1rem; }\nbutton { background: #75e1c4; color: #09241d; padding: .75rem; cursor: pointer; }",
+    js: "document.querySelector('#botao').addEventListener('click', () => {\n  document.querySelector('#mensagem').textContent = 'Olá, mundo!';\n});"
+  };
+  let files, stored;
+  try {
+    const saved = localStorage.getItem(key);
+    files = saved === null ? initial : JSON.parse(saved);
+    const savedData = localStorage.getItem(dataKey);
+    stored = savedData === null ? {} : JSON.parse(savedData);
+    if (!files || !["html", "css", "js"].every(type => typeof files[type] === "string") ||
+        !stored || typeof stored !== "object" || Array.isArray(stored) ||
+        !Object.values(stored).every(value => typeof value === "string")) {
+      throw new Error("Os dados salvos do laboratório estão inválidos.");
+    }
+  } catch (error) {
+    app.replaceChildren(el("p", {class: "notice error"}, `Não foi possível abrir o laboratório: ${error.message}`),
+      button("Voltar aos módulos", dashboard));
+    return;
+  }
+  const frame = el("iframe", {class: "lab-preview", title: "Prévia do código"});
+  frame.setAttribute("sandbox", "allow-scripts");
+  const editors = {};
+  const lab = {frame, timer: null, receive: null, stored};
+  activeLab = lab;
+  lab.receive = event => {
+    if (activeLab !== lab || event.source !== frame.contentWindow || !event.data || typeof event.data !== "object") return;
+    if (event.data.type === "curso-lab-error" && typeof event.data.message === "string") {
+      showMessage(feedback, `Erro na prévia: ${event.data.message}`);
+    } else if (event.data.type === "curso-lab-storage" && typeof event.data.value === "string") {
+      try {
+        if (event.data.value.length > 500_000) throw new Error("Os dados locais do projeto excedem o limite de 500 mil caracteres.");
+        const values = JSON.parse(event.data.value);
+        if (!values || typeof values !== "object" || Array.isArray(values) ||
+            !Object.values(values).every(value => typeof value === "string")) throw new Error("Dados locais inválidos.");
+        localStorage.setItem(dataKey, event.data.value);
+        lab.stored = values;
+      } catch (error) { showMessage(feedback, `Não foi possível salvar os dados do projeto: ${error.message}`); }
+    }
+  };
+  window.addEventListener("message", lab.receive);
+
+  function preview() {
+    try {
+      const payload = encodeURIComponent(JSON.stringify({css: editors.css.value, js: editors.js.value, stored: lab.stored}));
+      const bootstrap = new URL("preview.js", location.href).href;
+      frame.srcdoc = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">` +
+        `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${location.origin} blob:; style-src blob:; img-src blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">` +
+        `<meta name="curso-lab" content="${payload}"><script src="${bootstrap}" defer><\/script>${editors.html.value}`;
+    } catch (error) { showMessage(feedback, `Não foi possível atualizar a prévia: ${error.message}`); }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(key, JSON.stringify(Object.fromEntries(
+        Object.entries(editors).map(([type, editor]) => [type, editor.value])
+      )));
+      showMessage(feedback, "Código salvo neste navegador.", "success");
+    } catch (error) { showMessage(feedback, `Não foi possível salvar o código: ${error.message}`); }
+    clearTimeout(lab.timer);
+    lab.timer = setTimeout(preview, 600);
+  }
+
+  const grid = el("div", {class: "lab-grid"});
+  for (const [type, label] of [["html", "HTML"], ["css", "CSS"], ["js", "JavaScript"]]) {
+    editors[type] = el("textarea", {class: "lab-editor", spellcheck: false, value: files[type], oninput: save});
+    grid.append(el("label", {class: "field"}, label, editors[type]));
+  }
+  const upload = el("input", {type: "file", accept: ".html,.css,.js", multiple: true, onchange: async event => {
+    const input = event.currentTarget;
+    const selected = Array.from(input.files);
+    input.value = "";
+    if (!selected.length) return;
+    const types = selected.map(file => file.name.toLowerCase().split(".").pop());
+    if (types.some(type => !["html", "css", "js"].includes(type)) ||
+        new Set(types).size !== types.length || selected.some(file => file.size > 1_000_000)) {
+      return showMessage(feedback, "Selecione até um arquivo HTML, CSS e JavaScript, com até 1 MB cada.");
+    }
+    try {
+      const contents = await Promise.all(selected.map(file => file.text()));
+      if (activeLab !== lab) return;
+      types.forEach((type, index) => { editors[type].value = contents[index]; });
+      save();
+    } catch (error) { showMessage(feedback, `Não foi possível abrir os arquivos: ${error.message}`); }
+  }});
+  const downloads = [["html", "index.html"], ["css", "style.css"], ["js", "script.js"]].map(([type, name]) =>
+    button(`Baixar ${type.toUpperCase()}`, () => {
+      const url = URL.createObjectURL(new Blob([editors[type].value], {type: "text/plain;charset=utf-8"}));
+      const link = el("a", {href: url, download: name});
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    }, "secondary")
+  );
+  app.replaceChildren(
+    el("p", {class: "eyebrow"}, "Seu espaço de prática"),
+    el("h1", {}, "Laboratório de código"),
+    el("p", {class: "muted"}, "Escreva ou importe HTML, CSS e JavaScript. A prévia é atualizada automaticamente."),
+    el("p", {class: "notice"}, "O código e os dados simulados ficam apenas neste navegador. Não use senhas nem dados reais. Requisições e recursos externos são bloqueados; links podem navegar dentro da prévia."),
+    el("div", {class: "panel stack"},
+      el("label", {class: "field lab-upload"}, "Importar arquivos .html, .css ou .js", upload),
+      grid,
+      el("div", {class: "actions"}, button("Atualizar prévia", preview), ...downloads),
+      feedback,
+      el("h2", {}, "Prévia"), frame)
+  );
+  preview();
 }
 
 function renderQuiz(container, module, index, answers) {
@@ -251,15 +403,18 @@ async function downloadSummary(id, feedback) {
 }
 
 async function students() {
+  leaveLab();
+  const version = ++viewVersion;
   try {
     const [list, availableModules] = await Promise.all([request("/api/students"), request("/api/modules")]);
+    if (version !== viewVersion) return;
     const feedback = messageBox();
     const form = el("form", {class: "panel stack", onsubmit: async event => {
       event.preventDefault();
       const data = new FormData(event.currentTarget);
       try {
         await request("/api/students", {name: data.get("name"), email: data.get("email"), password: data.get("password")});
-        await students();
+        if (version === viewVersion) await students();
       } catch (error) { showMessage(feedback, error.message); }
     }},
       el("h2", {}, "Cadastrar aluno"),
@@ -308,7 +463,9 @@ async function students() {
         el("strong", {}, "Módulos liberados"), access, reset, status));
     });
     app.replaceChildren(container);
-  } catch (error) { app.replaceChildren(el("p", {class: "notice error"}, error.message), button("Tentar novamente", students)); }
+  } catch (error) {
+    if (version === viewVersion) app.replaceChildren(el("p", {class: "notice error"}, error.message), button("Tentar novamente", students));
+  }
 }
 
 if (token) start();
