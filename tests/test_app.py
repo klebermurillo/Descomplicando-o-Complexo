@@ -83,6 +83,18 @@ class CourseApiTest(unittest.TestCase):
         self.assertEqual(self.request("/api/login", {"email": "none", "password": "wrong"}, origin="https://outro.example")[0], 403)
         self.assertEqual(self.request("/api/me", token="not-a-session")[0], 401)
 
+    def test_allowed_site_can_make_cross_origin_requests(self):
+        origin = "https://escola.example"
+        request = Request(self.base + "/api/login", method="OPTIONS", headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type,x-requested-with",
+        })
+        with patch.object(app, "SITE_ORIGIN", origin), urlopen(request) as response:
+            self.assertEqual(response.status, 204)
+            self.assertEqual(response.headers["Access-Control-Allow-Origin"], origin)
+            self.assertIn("Content-Type", response.headers["Access-Control-Allow-Headers"])
+
 
 if __name__ == "__main__":
     unittest.main()

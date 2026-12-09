@@ -1,3 +1,5 @@
 curso.db
 curso.db-journal
+curso.db-wal
+curso.db-shm
 __pycache__/
