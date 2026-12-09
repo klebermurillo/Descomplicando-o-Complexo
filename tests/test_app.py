@@ -75,12 +75,12 @@ class CourseApiTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertNotIn("answer", module["quiz"][0])
         self.assertEqual(self.request("/api/modules/01-web/summary", token=student)[0], 403)
-        self.assertEqual(self.request("/api/modules/01-web/quiz", {"answers": [1, 0, 1]}, student)[1]["passed"], False)
-        self.assertEqual(self.request("/api/modules/01-web/quiz", {"answers": [0, 0, 1]}, student)[1]["passed"], True)
+        self.assertEqual(self.request("/api/modules/01-web/quiz", {"answers": [1, 0, 1, 0]}, student)[1]["passed"], False)
+        self.assertEqual(self.request("/api/modules/01-web/quiz", {"answers": [0, 0, 1, 0]}, student)[1]["passed"], True)
         self.assertEqual(self.request("/api/modules/01-web/summary", token=student)[0], 200)
         self.assertEqual(self.request("/api/access", {"studentId": 2, "moduleId": "01-web", "enabled": False}, admin)[0], 200)
         self.assertEqual(self.request("/api/modules/01-web/summary", token=student)[0], 403)
-        self.assertEqual(self.request("/api/modules/01-web/quiz", {"answers": [0, 0, 1]}, student)[0], 403)
+        self.assertEqual(self.request("/api/modules/01-web/quiz", {"answers": [0, 0, 1, 0]}, student)[0], 403)
         self.assertEqual(self.request("/api/reset-password", {"studentId": 2, "password": "Temporaria1"}, admin)[0], 200)
         self.assertEqual(self.request("/api/me", token=student)[0], 401)
         self.assertEqual(self.request("/api/login", {"email": "vanessatech.reis@gmail.com", "password": "AlunaNova1"})[0], 401)
@@ -146,6 +146,31 @@ class CourseApiTest(unittest.TestCase):
                 db.execute("INSERT INTO sessions VALUES (?, 1, ?)",
                            (hashlib.sha256(token.encode()).hexdigest(), int(app.time.time()) + 600))
             self.assertEqual(self.request("/api/reset-password", {"studentId": 2, "password": "Temporaria1"}, token)[0], 200)
+
+    def test_existing_progress_and_new_module_access(self):
+        upgraded_db = Path(self.temp.name) / "upgraded.db"
+        with patch.object(app, "DB", upgraded_db):
+            with patch.object(app, "getpass", side_effect=["Inicial1", "Inicial1", "Inicial2", "Inicial2"]):
+                app.setup()
+            with app.connect() as db:
+                db.execute("UPDATE users SET must_change = 0")
+                db.execute("INSERT INTO access VALUES (2, '01-web')")
+                db.execute("INSERT INTO progress VALUES (2, '01-web', 1)")
+            admin = self.request("/api/login", {"email": "quitzau.murillo@gmail.com", "password": "Inicial1"})[1]["token"]
+            student = self.request("/api/login", {"email": "vanessatech.reis@gmail.com", "password": "Inicial2"})[1]["token"]
+            modules = self.request("/api/modules", token=student)[1]
+            original = next(module for module in modules if module["id"] == "01-web")
+            added = next(module for module in modules if module["id"] == "14-painel-tv")
+            self.assertTrue(original["available"] and original["completed"])
+            self.assertFalse(added["available"])
+            self.assertEqual(self.request("/api/modules/14-painel-tv", token=student)[0], 403)
+            self.assertEqual(self.request("/api/access", {
+                "studentId": 2, "moduleId": "14-painel-tv", "enabled": True
+            }, admin)[0], 200)
+            self.assertEqual(self.request("/api/modules/14-painel-tv/summary", token=student)[0], 403)
+            result = self.request("/api/modules/14-painel-tv/quiz", {"answers": [0, 0, 0, 0]}, student)
+            self.assertTrue(result[1]["passed"])
+            self.assertEqual(self.request("/api/modules/14-painel-tv/summary", token=student)[0], 200)
 
 
 if __name__ == "__main__":
