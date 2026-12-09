@@ -202,31 +202,61 @@ async function dashboard() {
   }
 }
 
-async function modulePage(id) {
+async function modulePage(id, initialStep = 0) {
   leaveLab();
   const version = ++viewVersion;
   try {
     const module = await request(`/api/modules/${id}`);
     if (version !== viewVersion) return;
     const content = el("div", {class: "content"});
-    content.append(button("← Voltar aos módulos", dashboard, "text"),
-      el("p", {class: "eyebrow"}, "Aula de front-end"),
-      el("h1", {}, module.title), el("p", {class: "muted"}, module.description),
-      button("Abrir laboratório de código", () => labPage(), "secondary"));
-    module.lessons.forEach((lesson, index) => content.append(
-      el("section", {class: "panel lesson"}, el("p", {class: "eyebrow"}, `Aula ${index + 1}`),
-        el("h2", {}, lesson.title), el("div", {class: "lesson-text"}, lesson.content))
-    ));
-    if (PRACTICAS[id]) content.append(practiceSection(module, PRACTICAS[id]));
-    if (modules.find(item => item.id === id)?.completed) {
-      const feedback = messageBox();
-      content.append(el("div", {class: "panel lesson stack"}, button("Baixar resumo", () => downloadSummary(module.id, feedback)), feedback));
-    }
     const quiz = el("section", {class: "panel lesson"});
-    content.append(quiz);
-    app.replaceChildren(content);
     renderQuiz(quiz, module, 0, Array(module.quiz.length).fill(null));
-    window.scrollTo(0, 0);
+    const practice = PRACTICAS[id] ? practiceSection(module, PRACTICAS[id]) : null;
+
+    function showStep(step) {
+      leaveLab();
+      const navigationButtons = () => el("div", {class: "actions lesson-navigation"},
+        step > 0 ? button("← Aula anterior", () => showStep(step - 1), "secondary") : null,
+        step < module.lessons.length ? button(step === module.lessons.length - 1 ? "Ir para atividades →" : "Próxima aula →", () => showStep(step + 1)) : null);
+      const selector = el("select", {onchange: event => showStep(Number(event.currentTarget.value))},
+        ...module.lessons.map((lesson, index) => el("option", {value: String(index)}, `Aula ${index + 1}: ${lesson.title}`)),
+        el("option", {value: String(module.lessons.length)}, "Atividades e resumo"));
+      selector.value = String(step);
+      content.replaceChildren(
+        button("← Voltar aos módulos", dashboard, "text"),
+        el("p", {class: "eyebrow"}, "Aula de front-end"),
+        el("h1", {}, module.title), el("p", {class: "muted"}, module.description),
+        el("label", {class: "field lesson-selector"}, "Escolha uma aula", selector)
+      );
+      if (step < module.lessons.length) {
+        const lesson = module.lessons[step];
+        content.append(el("section", {class: "panel lesson"},
+          el("p", {class: "eyebrow"}, `Aula ${step + 1} de ${module.lessons.length}`),
+          el("h2", {}, lesson.title), el("div", {class: "lesson-text"}, lesson.content)));
+        content.append(navigationButtons());
+        if (PRACTICAS[id]) {
+          const lab = createLab(module);
+          content.append(el("section", {class: "lesson-example"},
+            el("h2", {}, "Experimente o exemplo do módulo"),
+            el("p", {class: "muted"}, "Edite o exemplo e veja o resultado. Seu código é compartilhado entre as aulas deste módulo, separado do laboratório livre."),
+            el("p", {class: "notice"}, "Use apenas dados fictícios. Recursos externos são bloqueados; links podem navegar dentro da prévia."),
+            lab.panel));
+          lab.preview();
+        }
+      } else {
+        if (practice) content.append(practice);
+        if (modules.find(item => item.id === id)?.completed) {
+          const feedback = messageBox();
+          content.append(el("div", {class: "panel lesson stack"}, button("Baixar resumo", () => downloadSummary(module.id, feedback)), feedback));
+        }
+        content.append(quiz);
+      }
+      content.append(navigationButtons());
+      window.scrollTo(0, 0);
+    }
+
+    app.replaceChildren(content);
+    showStep(Math.max(0, Math.min(initialStep, module.lessons.length)));
   } catch (error) {
     if (version === viewVersion) app.replaceChildren(el("p", {class: "notice error"}, error.message), button("Voltar aos módulos", dashboard));
   }
@@ -264,6 +294,20 @@ function practiceSection(module, practice) {
 function labPage(module = null) {
   leaveLab();
   viewVersion++;
+  const practice = module ? PRACTICAS[module.id] : null;
+  const lab = createLab(module);
+  app.replaceChildren(
+    ...(practice ? [button("← Voltar ao módulo", () => modulePage(module.id, module.lessons.length), "text")] : []),
+    el("p", {class: "eyebrow"}, "Seu espaço de prática"),
+    el("h1", {}, practice ? `Experimente: ${module.title}` : "Laboratório de código"),
+    el("p", {class: "muted"}, practice ? practice.challenge : "Escreva ou importe HTML, CSS e JavaScript. A prévia é atualizada automaticamente."),
+    el("p", {class: "notice"}, "O código e os dados simulados ficam apenas neste navegador. Não use senhas nem dados reais. Requisições e recursos externos são bloqueados; links podem navegar dentro da prévia."),
+    lab.panel
+  );
+  lab.preview();
+}
+
+function createLab(module = null) {
   const feedback = messageBox();
   const practice = module ? PRACTICAS[module.id] : null;
   const key = `curso-lab-${user.email}${practice ? `-exemplo-${module.id}` : ""}`;
@@ -285,9 +329,7 @@ function labPage(module = null) {
       throw new Error("Os dados salvos do laboratório estão inválidos.");
     }
   } catch (error) {
-    app.replaceChildren(el("p", {class: "notice error"}, `Não foi possível abrir o laboratório: ${error.message}`),
-      button("Voltar aos módulos", dashboard));
-    return;
+    return {panel: el("p", {class: "notice error"}, `Não foi possível abrir o laboratório: ${error.message}`), preview: () => {}};
   }
   const frame = el("iframe", {class: "lab-preview", title: "Prévia do código"});
   frame.setAttribute("sandbox", "allow-scripts");
@@ -369,20 +411,15 @@ function labPage(module = null) {
     for (const type of ["html", "css", "js"]) editors[type].value = initial[type];
     save();
   }, "secondary") : null;
-  app.replaceChildren(
-    ...(practice ? [button("← Voltar ao módulo", () => modulePage(module.id), "text")] : []),
-    el("p", {class: "eyebrow"}, "Seu espaço de prática"),
-    el("h1", {}, practice ? `Experimente: ${module.title}` : "Laboratório de código"),
-    el("p", {class: "muted"}, practice ? practice.challenge : "Escreva ou importe HTML, CSS e JavaScript. A prévia é atualizada automaticamente."),
-    el("p", {class: "notice"}, "O código e os dados simulados ficam apenas neste navegador. Não use senhas nem dados reais. Requisições e recursos externos são bloqueados; links podem navegar dentro da prévia."),
-    el("div", {class: "panel stack"},
+  return {
+    panel: el("div", {class: "panel stack"},
       el("label", {class: "field lab-upload"}, "Importar arquivos .html, .css ou .js", upload),
       grid,
       el("div", {class: "actions"}, button("Atualizar prévia", preview), restore, ...downloads),
       feedback,
-      el("h2", {}, "Prévia"), frame)
-  );
-  preview();
+      el("h3", {}, "Prévia"), frame),
+    preview
+  };
 }
 
 function renderQuiz(container, module, index, answers) {

@@ -19,14 +19,23 @@ function createElement(tag) {
 }
 
 function loadApp() {
+  const appElement = createElement("main");
+  const navigation = createElement("nav");
   const context = vm.createContext({
-    document: {querySelector: () => createElement("div"), createElement},
-    sessionStorage: {getItem: () => null}
+    document: {querySelector: selector => selector === "#app" ? appElement : navigation, createElement},
+    sessionStorage: {getItem: () => null},
+    localStorage: {getItem: () => null},
+    window: {addEventListener() {}, removeEventListener() {}, scrollTo() {}},
+    location: {href: "https://example.org/", origin: "https://example.org"},
+    URL, clearTimeout
   });
   const practice = fs.readFileSync(path.join(root, "docs/pratica.js"), "utf8");
   const app = fs.readFileSync(path.join(root, "docs/app.js"), "utf8");
-  vm.runInContext(`${practice}\n${app}\nglobalThis.exports = {PRACTICAS, practiceSection};`, context);
-  return context.exports;
+  vm.runInContext(`${practice}\n${app}\nglobalThis.exports = {
+    PRACTICAS, practiceSection, modulePage,
+    setupModule(module) { user = {email: "aluno@example.org"}; request = async () => module; }
+  };`, context);
+  return {...context.exports, appElement};
 }
 
 function find(node, predicate) {
@@ -72,4 +81,27 @@ test("exercício permite tentar novamente e consultar a resposta", () => {
   const reveal = find(form, node => node.tag === "button" && node.children.includes("Mostrar resposta"));
   reveal.events.click();
   assert.match(feedback.textContent, /Resposta: h1/);
+});
+
+test("módulo apresenta uma aula por vez e permite navegar até as atividades", async () => {
+  const {modulePage, setupModule, appElement} = loadApp();
+  const module = JSON.parse(fs.readFileSync(path.join(root, "curso.json"), "utf8"))[0];
+  setupModule(module);
+  await modulePage(module.id);
+  const heading = title => find(appElement, node => node.tag === "h2" && node.children.includes(title));
+  const button = text => find(appElement, node => node.tag === "button" && node.children.includes(text));
+  assert.ok(heading(module.lessons[0].title));
+  assert.equal(heading(module.lessons[1].title), null);
+  assert.ok(find(appElement, node => node.tag === "textarea"));
+  button("Próxima aula →").events.click();
+  assert.equal(heading(module.lessons[0].title), null);
+  assert.ok(heading(module.lessons[1].title));
+  button("← Aula anterior").events.click();
+  assert.ok(heading(module.lessons[0].title));
+  const selector = find(appElement, node => node.tag === "select");
+  selector.events.change({currentTarget: {value: String(module.lessons.length)}});
+  assert.ok(heading("Complete o código"));
+  assert.ok(find(appElement, node => node.tag === "fieldset"));
+  button("← Aula anterior").events.click();
+  assert.ok(heading(module.lessons.at(-1).title));
 });
