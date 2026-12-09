@@ -1,6 +1,6 @@
 "use strict";
 
-const SERVER_URL = "";
+const SERVER_URL = "https://muriloquitzau23.pythonanywhere.com";
 const app = document.querySelector("#app");
 const navigation = document.querySelector("#navigation");
 let token = sessionStorage.getItem("curso-token") || "";
@@ -37,7 +37,7 @@ function showMessage(box, message, type = "error") {
 }
 
 function serverBase() {
-  const SERVER_URL = "https://muriloquitzau23.pythonanywhere.com";
+  const value = SERVER_URL || (["localhost", "127.0.0.1"].includes(location.hostname) ? location.origin : "");
   if (!value) throw new Error("O servidor ainda não foi configurado. Entre em contato com o administrador.");
   let url;
   try { url = new URL(value); } catch { throw new Error("A configuração do servidor é inválida. Entre em contato com o administrador."); }
