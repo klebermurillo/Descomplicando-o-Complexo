@@ -1,8 +1,8 @@
 "use strict";
 
+const SERVER_URL = "";
 const app = document.querySelector("#app");
 const navigation = document.querySelector("#navigation");
-let apiBase = localStorage.getItem("curso-api") || (location.hostname === "127.0.0.1" && location.port === "8000" ? location.origin : "");
 let token = sessionStorage.getItem("curso-token") || "";
 let user = null;
 let modules = [];
@@ -36,18 +36,20 @@ function showMessage(box, message, type = "error") {
   box.textContent = message;
 }
 
-function setBase(value) {
+function serverBase() {
+  const value = SERVER_URL || (["localhost", "127.0.0.1"].includes(location.hostname) ? location.origin : "");
+  if (!value) throw new Error("O servidor ainda não foi configurado. Entre em contato com o administrador.");
   let url;
-  try { url = new URL(value); } catch { throw new Error("Informe o endereço completo do servidor."); }
+  try { url = new URL(value); } catch { throw new Error("A configuração do servidor é inválida. Entre em contato com o administrador."); }
   const local = ["localhost", "127.0.0.1"].includes(url.hostname);
   if ((url.protocol !== "https:" && !(local && url.protocol === "http:")) || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
-    throw new Error("Use um endereço HTTPS sem caminho; HTTP é permitido apenas para testes locais.");
+    throw new Error("A configuração do servidor é inválida. Entre em contato com o administrador.");
   }
-  apiBase = url.origin;
-  localStorage.setItem("curso-api", apiBase);
+  return url.origin;
 }
 
 async function request(path, data, asText = false) {
+  const apiBase = serverBase();
   const headers = {};
   if (token) headers.Authorization = `Bearer ${token}`;
   if (data !== undefined) {
@@ -58,7 +60,7 @@ async function request(path, data, asText = false) {
   try {
     response = await fetch(apiBase + path, {method: data === undefined ? "GET" : "POST", headers, body: data === undefined ? undefined : JSON.stringify(data)});
   } catch {
-    throw new Error("Não foi possível conectar ao servidor. Verifique o endereço e se ele está disponível.");
+    throw new Error("Não foi possível conectar ao servidor. Tente novamente mais tarde.");
   }
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
@@ -99,7 +101,6 @@ function loginPage(info = "") {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
     try {
-      setBase(values.get("server"));
       token = "";
       sessionStorage.removeItem("curso-token");
       const result = await request("/api/login", {email: values.get("email"), password: values.get("password")});
@@ -109,7 +110,6 @@ function loginPage(info = "") {
     } catch (error) { showMessage(feedback, error.message); }
   }},
     el("div", {}, el("p", {class: "eyebrow"}, "Sua jornada começa aqui"), el("h1", {}, "Aprender pode ser mais simples."), el("p", {class: "muted"}, "Entre para continuar suas aulas de front-end.")),
-    field("Endereço do servidor", "server", "url", {value: apiBase, placeholder: "https://seu-servidor"}),
     field("E-mail", "email", "email", {autocomplete: "username"}),
     field("Senha", "password", "password", {autocomplete: "current-password"}),
     feedback,
@@ -311,5 +311,5 @@ async function students() {
   } catch (error) { app.replaceChildren(el("p", {class: "notice error"}, error.message), button("Tentar novamente", students)); }
 }
 
-if (token && apiBase) start();
+if (token) start();
 else loginPage();

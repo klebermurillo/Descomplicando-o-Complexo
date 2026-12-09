@@ -23,7 +23,9 @@ O Pages hospeda somente a interface estática em `docs/`; ele **não executa Pyt
 1. Nas configurações do GitHub Pages, selecione a branch de publicação e a pasta `/docs`. Envie os commits para essa branch.
 2. Em uma máquina separada e persistente, coloque `app.py` e `curso.json`, execute a configuração inicial e mantenha o processo Python em execução. Configure a variável `SITE_ORIGIN` com a origem exata do Pages, sem caminho nem barra final, por exemplo `https://SEU-USUARIO.github.io`.
 3. Disponibilize a API por um proxy reverso HTTPS que encaminhe as requisições para `127.0.0.1:8000`. Configure proteção contra tentativas repetidas de login no proxy, mantenha o sistema atualizado e restrinja o acesso ao banco. O servidor Python sozinho não oferece HTTPS nem limitação de tentativas e **não deve ser exposto diretamente à internet**.
-4. Na tela de login do Pages, informe a origem HTTPS do servidor, sem caminho. Ela é armazenada no navegador. A sessão fica na aba e expira após 12 horas; o sistema não envia e-mails.
+4. Antes de publicar, configure `SERVER_URL` no início de `docs/app.js` com a origem HTTPS do servidor, sem caminho nem barra final. Os alunos não precisam informar esse endereço. Para testes locais, deixe o valor vazio e abra o site pelo servidor local.
+
+A sessão fica na aba e expira após 12 horas; o sistema não envia e-mails.
 
 Nenhum serviço de hospedagem, proxy, domínio ou certificado está incluído ou configurado neste projeto. Até o servidor ser disponibilizado e configurado, o site publicado no Pages não conseguirá autenticar pessoas.
 
