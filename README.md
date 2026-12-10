@@ -12,7 +12,7 @@ Requisitos: Python 3 e SQLite 3.24 ou superior, disponíveis na instalação do 
 2. Execute `python3 app.py` e acesse `http://127.0.0.1:8000`.
 3. Entre com uma das contas e altere a senha temporária. No painel **Alunos**, o administrador pode cadastrar alunos, redefinir suas senhas e liberar ou retirar módulos individualmente. Novos alunos começam sem acesso a módulos.
 
-O aluno responde às perguntas de cada módulo e, ao acertar todas, pode baixar o resumo. O progresso permanece salvo quando o acesso é retirado e volta a aparecer se o módulo for liberado novamente.
+O aluno precisa acertar pelo menos 80% do quiz para concluir o módulo e baixar o resumo. Cada quiz tem cinco perguntas: quatro acertos já são suficientes. A pontuação de cada tentativa aparece no resultado, e a melhor pontuação de cada módulo fica salva na conta e é mostrada na lista de módulos. O progresso e a melhor pontuação permanecem salvos quando o acesso é retirado e voltam a aparecer se o módulo for liberado novamente. Conclusões anteriores são preservadas; como as pontuações antigas não eram registradas, a melhor pontuação aparece após uma nova tentativa.
 
 Cada módulo também oferece uma atividade opcional para completar código, com correção imediata e possibilidade de consultar a resposta, e um exemplo editável com prévia. Essas práticas não alteram a conclusão já obtida nem substituem o quiz. O código de cada exemplo é salvo separadamente do projeto livre do laboratório, apenas no navegador.
 

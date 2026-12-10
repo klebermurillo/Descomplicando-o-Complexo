@@ -61,6 +61,15 @@ def ensure_login_attempts(db):
     )
 
 
+def ensure_quiz_scores(db):
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS quiz_scores ("
+        "user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, "
+        "module_id TEXT NOT NULL, correct INTEGER NOT NULL, total INTEGER NOT NULL, "
+        "CHECK(total > 0 AND correct >= 0 AND correct <= total), PRIMARY KEY(user_id, module_id))"
+    )
+
+
 def setup():
     if DB.exists():
         sys.exit("O banco já existe. Para administrar contas, use o painel do site.")
@@ -191,11 +200,14 @@ class Handler:
                 self.error(403, "Altere sua senha antes de continuar.")
                 return
             if path == "/api/modules":
+                ensure_quiz_scores(db)
                 access = {r["module_id"] for r in db.execute("SELECT module_id FROM access WHERE user_id = ?", (user["id"],))}
                 done = {r["module_id"] for r in db.execute("SELECT module_id FROM progress WHERE user_id = ? AND completed = 1", (user["id"],))}
+                scores = {r["module_id"]: {"correct": r["correct"], "total": r["total"]} for r in db.execute(
+                    "SELECT module_id, correct, total FROM quiz_scores WHERE user_id = ?", (user["id"],))}
                 self.respond(200, [{"id": m["id"], "title": m["title"], "description": m["description"],
                                     "available": user["role"] == "admin" or m["id"] in access,
-                                    "completed": m["id"] in done} for m in COURSE])
+                                    "completed": m["id"] in done, "bestScore": scores.get(m["id"])} for m in COURSE])
                 return
             if path == "/api/students" and user["role"] == "admin":
                 students = [dict(r) for r in db.execute("SELECT id, name, email FROM users WHERE role = 'student' ORDER BY name")]
@@ -361,11 +373,24 @@ class Handler:
                     self.error(400, "Responda a todas as perguntas.")
                     return
                 results = [answer == q["answer"] for answer, q in zip(answers, module["quiz"])]
-                if all(results):
+                correct, total = sum(results), len(results)
+                passed = correct * 100 >= total * 80
+                ensure_quiz_scores(db)
+                db.execute(
+                    "INSERT INTO quiz_scores (user_id, module_id, correct, total) VALUES (?, ?, ?, ?) "
+                    "ON CONFLICT(user_id, module_id) DO UPDATE SET correct = excluded.correct, total = excluded.total "
+                    "WHERE excluded.correct * quiz_scores.total > quiz_scores.correct * excluded.total",
+                    (user["id"], module["id"], correct, total),
+                )
+                if passed:
                     db.execute("INSERT INTO progress VALUES (?, ?, 1) ON CONFLICT(user_id, module_id) DO UPDATE SET completed = 1",
                                (user["id"], module["id"]))
-                    db.commit()
-                self.respond(200, {"results": results, "passed": all(results),
+                best = db.execute("SELECT correct, total FROM quiz_scores WHERE user_id = ? AND module_id = ?",
+                                  (user["id"], module["id"])).fetchone()
+                db.commit()
+                self.respond(200, {"results": results, "passed": passed,
+                                   "score": {"correct": correct, "total": total},
+                                   "bestScore": {"correct": best["correct"], "total": best["total"]},
                                    "explanations": [q["explanation"] for q in module["quiz"]]})
                 return
             self.error(404, "Operação não encontrada.")

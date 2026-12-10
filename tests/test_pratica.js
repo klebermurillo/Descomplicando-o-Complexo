@@ -32,8 +32,8 @@ function loadApp() {
   const practice = fs.readFileSync(path.join(root, "docs/pratica.js"), "utf8");
   const app = fs.readFileSync(path.join(root, "docs/app.js"), "utf8");
   vm.runInContext(`${practice}\n${app}\nglobalThis.exports = {
-    PRACTICAS, practiceSection, modulePage,
-    setupModule(module) { user = {email: "aluno@example.org"}; request = async () => module; }
+    PRACTICAS, practiceSection, modulePage, quizResult,
+    setupModule(module) { user = {email: "aluno@example.org"}; modules = [module]; request = async () => module; }
   };`, context);
   return {...context.exports, appElement};
 }
@@ -104,4 +104,22 @@ test("módulo apresenta uma aula por vez e permite navegar até as atividades", 
   assert.ok(find(appElement, node => node.tag === "fieldset"));
   button("← Aula anterior").events.click();
   assert.ok(heading(module.lessons.at(-1).title));
+});
+
+test("resultado exibe pontuação e mantém acesso ao resumo após nova tentativa ruim", () => {
+  const {quizResult, setupModule} = loadApp();
+  const module = JSON.parse(fs.readFileSync(path.join(root, "curso.json"), "utf8"))[0];
+  module.completed = true;
+  setupModule(module);
+  const container = createElement("section");
+  quizResult(container, module, {
+    passed: false,
+    score: {correct: 3, total: 5},
+    bestScore: {correct: 4, total: 5},
+    results: [true, true, true, false, false],
+    explanations: module.quiz.map(question => question.explanation)
+  });
+  assert.ok(find(container, node => node.tag === "p" &&
+    node.children.includes("Pontuação desta tentativa: 3/5 (60%). Melhor pontuação: 4/5 (80%).")));
+  assert.ok(find(container, node => node.tag === "button" && node.children.includes("Baixar resumo")));
 });

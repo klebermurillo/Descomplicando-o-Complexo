@@ -38,6 +38,11 @@ function showMessage(box, message, type = "error") {
   box.textContent = message;
 }
 
+function formatScore(score) {
+  const percentage = Math.floor(score.correct * 10000 / score.total) / 100;
+  return `${score.correct}/${score.total} (${percentage.toLocaleString("pt-BR")}%)`;
+}
+
 function leaveLab() {
   if (!activeLab) return;
   clearTimeout(activeLab.timer);
@@ -186,6 +191,7 @@ async function dashboard() {
         el("span", {class: "number"}, String(index + 1).padStart(2, "0")),
         el("span", {class: `badge ${module.available ? "" : "lock"}`}, module.completed ? "Concluído" : module.available ? "Disponível" : "Aguardando liberação"),
         el("h3", {}, module.title), el("p", {class: "muted"}, module.description));
+      if (module.bestScore) card.append(el("p", {class: "muted"}, `Melhor pontuação: ${formatScore(module.bestScore)}`));
       if (module.available) card.append(button(module.completed ? "Revisar módulo" : "Começar módulo", () => modulePage(module.id), "secondary"));
       grid.append(card);
     });
@@ -439,6 +445,7 @@ function renderQuiz(container, module, index, answers) {
     } catch (error) { showMessage(feedback, error.message); }
   }},
     el("p", {class: "eyebrow"}, `Atividade · ${index + 1} de ${module.quiz.length}`),
+    el("p", {class: "muted"}, "Acerte pelo menos 80% para concluir o módulo."),
     el("fieldset", {}, el("legend", {}, question.question), ...options),
     feedback,
     el("div", {class: "actions"},
@@ -450,17 +457,26 @@ function renderQuiz(container, module, index, answers) {
 
 function quizResult(container, module, result) {
   const feedback = messageBox();
+  const saved = modules.find(item => item.id === module.id);
+  if (saved) {
+    saved.bestScore = result.bestScore;
+    if (result.passed) saved.completed = true;
+  }
+  const completed = result.passed || Boolean(saved?.completed);
   const review = result.results.map((correct, i) => el("div", {class: `notice ${correct ? "success" : "error"}`},
     el("strong", {}, `${correct ? "✓" : "✗"} ${module.quiz[i].question}`),
     el("div", {}, result.explanations[i])));
   container.replaceChildren(el("div", {class: "stack"},
     el("p", {class: "eyebrow"}, "Resultado"),
-    el("h2", {}, result.passed ? "Módulo concluído!" : "Quase lá!"),
-    el("p", {}, result.passed ? "Você acertou todas as perguntas. Seu resumo está pronto." : "Revise as explicações e tente novamente para concluir o módulo."),
+    el("h2", {}, result.passed ? "Módulo concluído!" : completed ? "Módulo já concluído" : "Quase lá!"),
+    el("p", {}, `Pontuação desta tentativa: ${formatScore(result.score)}. Melhor pontuação: ${formatScore(result.bestScore)}.`),
+    el("p", {}, result.passed ? "Você atingiu os 80% necessários. Seu resumo está pronto." :
+      completed ? "Você já concluiu este módulo; sua melhor pontuação continua salva." :
+        "Você precisa acertar pelo menos 80%. Revise as explicações e tente novamente."),
     ...review, feedback,
     el("div", {class: "actions"},
       button("Tentar novamente", () => renderQuiz(container, module, 0, Array(module.quiz.length).fill(null)), "secondary"),
-      result.passed ? button("Baixar resumo", () => downloadSummary(module.id, feedback)) : null)
+      completed ? button("Baixar resumo", () => downloadSummary(module.id, feedback)) : null)
   ));
 }
 

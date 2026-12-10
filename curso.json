@@ -13,7 +13,8 @@
       {"question": "Qual tecnologia organiza o conteúdo de uma página?", "options": ["HTML", "CSS", "Um banco de dados"], "answer": 0, "explanation": "HTML descreve a estrutura e o conteúdo da página."},
       {"question": "Onde o front-end é executado?", "options": ["No navegador", "Somente no banco de dados", "Somente no servidor"], "answer": 0, "explanation": "O front-end é executado no navegador da pessoa usuária."},
       {"question": "O que é necessário para proteger contas reais de uma loja?", "options": ["Apenas esconder botões com CSS", "Um servidor que valide acesso e credenciais", "Um título na página"], "answer": 1, "explanation": "O servidor precisa autenticar e autorizar as ações; o navegador sozinho não é confiável."},
-      {"question": "Como ligar um arquivo CSS ao HTML?", "options": ["Com link rel=\"stylesheet\"", "Com um campo de senha", "Com JSON.parse"], "answer": 0, "explanation": "Um elemento link no head aponta para o arquivo de estilos."}
+      {"question": "Como ligar um arquivo CSS ao HTML?", "options": ["Com link rel=\"stylesheet\"", "Com um campo de senha", "Com JSON.parse"], "answer": 0, "explanation": "Um elemento link no head aponta para o arquivo de estilos."},
+      {"question": "Qual tecnologia adiciona comportamento interativo à página?", "options": ["HTML sozinho", "JavaScript", "Um arquivo de imagem"], "answer": 1, "explanation": "JavaScript permite responder a eventos e atualizar a interface."}
     ],
     "summary": "A web troca arquivos entre navegador e servidor. HTML estrutura, CSS apresenta e JavaScript adiciona comportamento. O front-end roda no navegador; autenticação e dados reais dependem de um servidor. Organize index.html, style.css e script.js e conecte-os por caminhos relativos."
   },
@@ -31,7 +32,8 @@
       {"question": "Qual elemento identifica o conteúdo principal?", "options": ["main", "span", "br"], "answer": 0, "explanation": "main identifica a região principal do documento."},
       {"question": "Como associar um rótulo a um campo?", "options": ["Usando for no label e o mesmo id no input", "Usando apenas placeholder", "Escondendo o label"], "answer": 0, "explanation": "O for do label deve corresponder ao id do campo."},
       {"question": "A validação HTML substitui a validação do servidor?", "options": ["Sim", "Não", "Somente para senhas"], "answer": 1, "explanation": "Dados enviados pelo navegador também devem ser validados no servidor."},
-      {"question": "Para que serve o texto alternativo de uma imagem informativa?", "options": ["Descrever a imagem quando ela não puder ser vista", "Guardar o preço", "Criar um efeito visual"], "answer": 0, "explanation": "O alt comunica o conteúdo da imagem a quem não pode vê-la."}
+      {"question": "Para que serve o texto alternativo de uma imagem informativa?", "options": ["Descrever a imagem quando ela não puder ser vista", "Guardar o preço", "Criar um efeito visual"], "answer": 0, "explanation": "O alt comunica o conteúdo da imagem a quem não pode vê-la."},
+      {"question": "Qual elemento HTML identifica uma área de navegação?", "options": ["nav", "input", "strong"], "answer": 0, "explanation": "nav identifica uma região que contém links de navegação."}
     ],
     "summary": "Elementos semânticos, títulos e listas organizam a página. Links navegam, botões executam ações e imagens informativas precisam de texto alternativo. Campos precisam de rótulos e tipos adequados. A validação no navegador não substitui a do servidor."
   },
@@ -49,7 +51,8 @@
       {"question": "Qual propriedade cria uma grade?", "options": ["display: grid", "position: fixed", "font-weight: grid"], "answer": 0, "explanation": "display: grid ativa o layout CSS Grid."},
       {"question": "O que uma media query permite?", "options": ["Adaptar estilos conforme características da tela", "Salvar usuários", "Criar senhas"], "answer": 0, "explanation": "Media queries aplicam estilos sob condições como a largura da tela."},
       {"question": "Para que serve box-sizing: border-box?", "options": ["Inclui padding e borda na largura definida", "Esconde a borda", "Adiciona um banco de dados"], "answer": 0, "explanation": "Com border-box, largura e altura incluem padding e borda."},
-      {"question": "Como reutilizar uma cor definida em --cor-principal?", "options": ["var(--cor-principal)", "color(--cor-principal)", "localStorage(--cor-principal)"], "answer": 0, "explanation": "var() utiliza uma propriedade personalizada do CSS."}
+      {"question": "Como reutilizar uma cor definida em --cor-principal?", "options": ["var(--cor-principal)", "color(--cor-principal)", "localStorage(--cor-principal)"], "answer": 0, "explanation": "var() utiliza uma propriedade personalizada do CSS."},
+      {"question": "Qual propriedade cria espaço entre o conteúdo e a borda de um elemento?", "options": ["margin", "padding", "font-size"], "answer": 1, "explanation": "padding é o espaço interno entre o conteúdo e a borda."}
     ],
     "summary": "CSS aplica estilos a elementos selecionados. O modelo de caixa inclui conteúdo, padding, borda e margem. Variáveis mantêm cores consistentes. Flexbox, Grid e media queries ajudam na responsividade. Teste contraste e foco."
   },
@@ -67,7 +70,8 @@
       {"question": "Qual estrutura guarda uma lista de produtos?", "options": ["Array", "Uma regra CSS", "Um atributo alt"], "answer": 0, "explanation": "Arrays armazenam listas de valores."},
       {"question": "Como reagir a um clique?", "options": ["addEventListener('click', ...)", "display: click", "Somente com um título"], "answer": 0, "explanation": "Um ouvinte de evento executa uma função quando o evento acontece."},
       {"question": "Qual propriedade insere texto sem interpretá-lo como HTML?", "options": ["textContent", "innerHTML", "href"], "answer": 0, "explanation": "textContent trata o valor como texto."},
-      {"question": "Qual método seleciona itens que atendem a uma condição?", "options": ["filter", "push", "join"], "answer": 0, "explanation": "filter produz uma lista com os itens que satisfazem a condição."}
+      {"question": "Qual método seleciona itens que atendem a uma condição?", "options": ["filter", "push", "join"], "answer": 0, "explanation": "filter produz uma lista com os itens que satisfazem a condição."},
+      {"question": "Qual método pode encontrar um produto pelo seu id em um array?", "options": ["find", "addEventListener", "toLocaleString"], "answer": 0, "explanation": "find retorna o primeiro item que satisfaz a condição informada."}
     ],
     "summary": "JavaScript usa variáveis, arrays, objetos, funções e condicionais. filter, find e reduce ajudam a trabalhar com listas. O DOM e os eventos criam interação; use textContent para texto. Preços em centavos inteiros evitam erros de arredondamento no cálculo."
   },
@@ -85,7 +89,8 @@
       {"question": "O que preventDefault faz no envio de um formulário?", "options": ["Impede a ação padrão do evento", "Protege a senha no servidor", "Cria uma conta"], "answer": 0, "explanation": "preventDefault impede a ação padrão, permitindo controlar o envio."},
       {"question": "É seguro guardar senhas em localStorage?", "options": ["Não", "Sim", "Sim, se o botão estiver escondido"], "answer": 0, "explanation": "localStorage não é um lugar seguro para senhas."},
       {"question": "Quem deve validar e autorizar um login real?", "options": ["O servidor", "Somente o CSS", "Somente localStorage"], "answer": 0, "explanation": "O servidor deve autenticar e verificar permissões."},
-      {"question": "Como transformar uma lista em texto JSON?", "options": ["JSON.stringify(lista)", "JSON.parse(lista)", "lista.innerHTML"], "answer": 0, "explanation": "JSON.stringify transforma valores em texto JSON; JSON.parse faz a conversão inversa."}
+      {"question": "Como transformar uma lista em texto JSON?", "options": ["JSON.stringify(lista)", "JSON.parse(lista)", "lista.innerHTML"], "answer": 0, "explanation": "JSON.stringify transforma valores em texto JSON; JSON.parse faz a conversão inversa."},
+      {"question": "Como recuperar um valor a partir de texto JSON válido?", "options": ["JSON.stringify", "JSON.parse", "textContent"], "answer": 1, "explanation": "JSON.parse interpreta um texto JSON e retorna o valor correspondente."}
     ],
     "summary": "Formulários precisam validar e comunicar erros claramente. Estado representa os dados da interface; JSON.stringify e JSON.parse convertem dados para armazenamento local. localStorage não é uma fronteira de segurança. Contas reais precisam de servidor e HTTPS."
   },
@@ -103,7 +108,8 @@
       {"question": "O que transition faz?", "options": ["Suaviza uma mudança de propriedade", "Autentica a pessoa", "Salva produtos"], "answer": 0, "explanation": "Uma transição interpola valores durante uma mudança de estado."},
       {"question": "Qual consulta respeita a preferência por menos movimento?", "options": ["prefers-reduced-motion", "max-password", "color-login"], "answer": 0, "explanation": "prefers-reduced-motion identifica essa preferência do sistema."},
       {"question": "A informação essencial deve aparecer apenas no hover?", "options": ["Não", "Sim", "Somente em celulares"], "answer": 0, "explanation": "A interface também precisa funcionar por teclado e toque."},
-      {"question": "Como anunciar discretamente uma mensagem de atualização?", "options": ["Com uma região role=\"status\"", "Apenas mudando uma cor", "Removendo o conteúdo"], "answer": 0, "explanation": "Uma região de status ajuda tecnologias assistivas a perceber mudanças."}
+      {"question": "Como anunciar discretamente uma mensagem de atualização?", "options": ["Com uma região role=\"status\"", "Apenas mudando uma cor", "Removendo o conteúdo"], "answer": 0, "explanation": "Uma região de status ajuda tecnologias assistivas a perceber mudanças."},
+      {"question": "Quando o movimento é reduzido, o que deve acontecer com o conteúdo?", "options": ["Continuar disponível", "Desaparecer junto com a animação", "Ficar disponível apenas com mouse"], "answer": 0, "explanation": "O conteúdo deve continuar acessível mesmo sem animações."}
     ],
     "summary": "Transitions suavizam mudanças e keyframes descrevem animações. Prefira movimentos discretos, use mensagens de status e respeite prefers-reduced-motion. O conteúdo deve continuar acessível sem movimento."
   },
@@ -121,7 +127,8 @@
       {"question": "Como calcular o subtotal de um item?", "options": ["Preço vezes quantidade", "Preço menos quantidade", "Nome vezes preço"], "answer": 0, "explanation": "Multiplique o preço unitário pela quantidade."},
       {"question": "Quem deve validar preço e estoque em uma compra real?", "options": ["O servidor", "Somente o carrinho no navegador", "O CSS"], "answer": 0, "explanation": "Valores no navegador podem ser alterados e precisam de validação no servidor."},
       {"question": "O que mostrar quando o carrinho estiver vazio?", "options": ["Uma mensagem clara e caminho de volta ao catálogo", "Uma página quebrada", "Uma senha"], "answer": 0, "explanation": "Um estado vazio claro orienta a próxima ação da pessoa."},
-      {"question": "O atributo hidden pode ser usado para quê?", "options": ["Esconder uma seção da interface", "Proteger um painel administrativo", "Autenticar clientes"], "answer": 0, "explanation": "hidden controla apresentação, mas não é uma proteção de segurança."}
+      {"question": "O atributo hidden pode ser usado para quê?", "options": ["Esconder uma seção da interface", "Proteger um painel administrativo", "Autenticar clientes"], "answer": 0, "explanation": "hidden controla apresentação, mas não é uma proteção de segurança."},
+      {"question": "Como obter o total do carrinho?", "options": ["Somando os subtotais dos itens", "Somando os nomes dos produtos", "Escondendo o catálogo"], "answer": 0, "explanation": "O total do carrinho é a soma dos subtotais dos itens."}
     ],
     "summary": "Um catálogo usa dados de produtos para renderizar cartões e detalhes. O carrinho guarda itens e quantidades, calcula subtotais e oferece remoção. Seções com hidden podem formar telas. Em produção o servidor valida preços, estoque e pedidos."
   },
@@ -139,7 +146,8 @@
       {"question": "Esconder o painel com CSS impede acesso administrativo real?", "options": ["Não", "Sim", "Sim, se houver animação"], "answer": 0, "explanation": "A autorização precisa ser verificada pelo servidor em cada operação."},
       {"question": "Qual teste faz parte da revisão de acessibilidade?", "options": ["Navegar por teclado", "Usar apenas o mouse", "Ignorar mensagens de erro"], "answer": 0, "explanation": "A navegação por teclado ajuda a detectar barreiras de acesso."},
       {"question": "O que deve ficar explícito no protótipo?", "options": ["Quais recursos são apenas simulações", "Uma senha real de administrador", "Dados reais de pagamento"], "answer": 0, "explanation": "Identificar simulações evita confundir um protótipo com uma loja pronta para produção."},
-      {"question": "Qual é a soma de 2500 e 1900 centavos?", "options": ["4400 centavos", "440 centavos", "600 centavos"], "answer": 0, "explanation": "2.500 + 1.900 resulta em 4.400 centavos, ou R$ 44,00."}
+      {"question": "Qual é a soma de 2500 e 1900 centavos?", "options": ["4400 centavos", "440 centavos", "600 centavos"], "answer": 0, "explanation": "2.500 + 1.900 resulta em 4.400 centavos, ou R$ 44,00."},
+      {"question": "Que dados devem ser usados nos indicadores deste protótipo?", "options": ["Dados fictícios", "Senhas reais de clientes", "Números de cartão reais"], "answer": 0, "explanation": "Os indicadores do exercício usam dados fictícios, não informações pessoais ou de pagamento."}
     ],
     "summary": "O projeto intermediário reúne catálogo, carrinho, cadastro, login e painel do dono como protótipo. Calcule indicadores com dados fictícios e teste acessibilidade, responsividade e erros. Segurança e operações reais exigem validação e autorização no servidor. Os módulos seguintes aprofundam a experiência de restaurante."
   },
@@ -158,7 +166,8 @@
       {"question": "Qual é a finalidade do mapa de telas?", "options": ["Planejar a navegação e os estados", "Proteger senhas", "Processar pagamentos"], "answer": 0, "explanation": "O mapa mostra o percurso e ajuda a identificar telas e ações necessárias."},
       {"question": "O que faz href=\"#cardapio\"?", "options": ["Aponta para o elemento com id cardapio", "Envia um pedido", "Cria um banco"], "answer": 0, "explanation": "Um fragmento de URL aponta para o elemento com o id correspondente."},
       {"question": "O que testar em uma largura pequena?", "options": ["Se o conteúdo continua legível sem transbordar", "Apenas a cor do botão", "Somente o nome do arquivo"], "answer": 0, "explanation": "Responsividade inclui legibilidade, navegação e ausência de transbordamento."},
-      {"question": "A página demonstrativa já recebe pedidos reais?", "options": ["Não", "Sim", "Somente com CSS"], "answer": 0, "explanation": "A interface desta trilha usa dados simulados e não recebe pedidos reais."}
+      {"question": "A página demonstrativa já recebe pedidos reais?", "options": ["Não", "Sim", "Somente com CSS"], "answer": 0, "explanation": "A interface desta trilha usa dados simulados e não recebe pedidos reais."},
+      {"question": "Como indicar o elemento que está em foco durante a navegação por teclado?", "options": ["Com um estilo de foco visível", "Removendo todos os contornos", "Usando apenas uma animação"], "answer": 0, "explanation": "Um estilo de foco visível ajuda a identificar o controle selecionado."}
     ],
     "summary": "Planeje a jornada e as telas de uma marca fictícia. Construa cabeçalho, apresentação, cardápio, seção sobre e rodapé com HTML semântico. Crie uma identidade com variáveis CSS, teste em telas pequenas e mantenha foco visível. O projeto é uma demonstração."
   },
@@ -177,7 +186,8 @@
       {"question": "Por que usar um id estável?", "options": ["Para identificar o produto mesmo se o nome mudar", "Para esconder o produto", "Para autenticar o cliente"], "answer": 0, "explanation": "O identificador continua referenciando o mesmo produto após mudanças de apresentação."},
       {"question": "Como armazenar R$ 28,90 em centavos?", "options": ["2890", "28", "289000"], "answer": 0, "explanation": "R$ 28,90 corresponde a 2.890 centavos."},
       {"question": "Qual método ajuda a selecionar produtos pela busca?", "options": ["filter", "clear", "setItem"], "answer": 0, "explanation": "filter devolve os itens que satisfazem as condições."},
-      {"question": "Como inserir o nome de um produto com segurança no DOM?", "options": ["Com textContent", "Executando o nome como código", "Com CSS"], "answer": 0, "explanation": "textContent trata o valor como texto, sem interpretá-lo como marcação."}
+      {"question": "Como inserir o nome de um produto com segurança no DOM?", "options": ["Com textContent", "Executando o nome como código", "Com CSS"], "answer": 0, "explanation": "textContent trata o valor como texto, sem interpretá-lo como marcação."},
+      {"question": "O que a interface deve mostrar quando a busca não encontra produtos?", "options": ["Uma mensagem de resultado vazio", "Uma senha", "Um pedido confirmado"], "answer": 0, "explanation": "Uma mensagem de estado vazio informa que nenhum produto corresponde à busca."}
     ],
     "summary": "Um cardápio pode partir de uma lista de produtos fictícios com id, categoria, descrição e preço em centavos. Renderize cartões com DOM e textContent, combine busca e filtro de categoria e apresente o estado vazio. Use Grid responsivo e teste a navegação."
   },
@@ -196,7 +206,8 @@
       {"question": "Qual campo agrupa opções de tamanho mutuamente exclusivas?", "options": ["Radio com o mesmo name", "Checkbox sem rótulo", "Texto do rodapé"], "answer": 0, "explanation": "Radios com o mesmo name permitem escolher uma opção do grupo."},
       {"question": "Quanto é 2890 + 500 + 400 + 200 centavos?", "options": ["3990 centavos", "3900 centavos", "399 centavos"], "answer": 0, "explanation": "A soma é 3.990 centavos, ou R$ 39,90."},
       {"question": "Como calcular o subtotal de uma linha?", "options": ["Preço unitário vezes quantidade", "Nome vezes tamanho", "Preço menos quantidade"], "answer": 0, "explanation": "Multiplique o valor unitário pela quantidade."},
-      {"question": "É adequado guardar senhas reais no carrinho local?", "options": ["Não", "Sim", "Somente em modo escuro"], "answer": 0, "explanation": "O armazenamento local pode ser lido ou alterado; use apenas dados fictícios."}
+      {"question": "É adequado guardar senhas reais no carrinho local?", "options": ["Não", "Sim", "Somente em modo escuro"], "answer": 0, "explanation": "O armazenamento local pode ser lido ou alterado; use apenas dados fictícios."},
+      {"question": "Como selecionar vários adicionais independentes?", "options": ["Com checkboxes", "Com um único radio para todos", "Com um título"], "answer": 0, "explanation": "Checkboxes permitem marcar adicionais independentemente."}
     ],
     "summary": "Um prato personalizado combina produto, tamanho, adicionais e observação. Some preços em centavos e guarde cada linha com id, opções, valor unitário e quantidade. Recalcule, permita remover e salve apenas dados fictícios. Valide o conteúdo recuperado."
   },
@@ -215,7 +226,8 @@
       {"question": "O que fazer se o carrinho estiver vazio?", "options": ["Mostrar uma mensagem e impedir a confirmação", "Criar um pedido real", "Cobrar o cliente"], "answer": 0, "explanation": "Um checkout deve validar os itens antes de registrar qualquer pedido simulado."},
       {"question": "Qual é o total de 4000 centavos com taxa de 800?", "options": ["4800 centavos", "3200 centavos", "4080 centavos"], "answer": 0, "explanation": "O total é a soma do subtotal e da taxa."},
       {"question": "Quando limpar o carrinho?", "options": ["Depois de salvar o pedido simulado com sucesso", "Antes de validar", "Sempre que o campo receber foco"], "answer": 0, "explanation": "Não descarte a seleção antes de confirmar que o armazenamento funcionou."},
-      {"question": "O protótipo deve coletar números reais de cartão?", "options": ["Não", "Sim", "Somente com localStorage"], "answer": 0, "explanation": "Dados de pagamento exigem infraestrutura e procedimentos de segurança apropriados."}
+      {"question": "O protótipo deve coletar números reais de cartão?", "options": ["Não", "Sim", "Somente com localStorage"], "answer": 0, "explanation": "Dados de pagamento exigem infraestrutura e procedimentos de segurança apropriados."},
+      {"question": "Qual taxa demonstrativa pode ser usada para retirada no local?", "options": ["Zero", "Sempre o valor dos produtos", "O número do pedido"], "answer": 0, "explanation": "No exemplo, a retirada no local pode ter taxa de entrega igual a zero."}
     ],
     "summary": "O checkout simulado valida carrinho, recebimento e campos fictícios. Calcule subtotal e taxa em centavos, salve um pedido com id, itens e status e mostre a confirmação. Só limpe o carrinho após salvar. Não colete dados de pagamento reais."
   },
@@ -234,7 +246,8 @@
       {"question": "O botão que mostra o painel protege dados reais?", "options": ["Não", "Sim", "Sim, se estiver escondido"], "answer": 0, "explanation": "A apresentação no navegador não substitui autorização no servidor."},
       {"question": "Qual status vem após preparando neste fluxo?", "options": ["pronto", "recebido", "apagado"], "answer": 0, "explanation": "O fluxo escolhido é recebido, preparando, pronto e entregue."},
       {"question": "Qual método soma os totais de uma lista?", "options": ["reduce", "includes", "toLowerCase"], "answer": 0, "explanation": "reduce acumula os valores da lista."},
-      {"question": "Por que guardar o preço no item do pedido?", "options": ["Para preservar o valor da simulação mesmo se o produto mudar", "Para criar uma senha", "Para mudar automaticamente pedidos antigos"], "answer": 0, "explanation": "O pedido mantém um registro do valor usado na ocasião da simulação."}
+      {"question": "Por que guardar o preço no item do pedido?", "options": ["Para preservar o valor da simulação mesmo se o produto mudar", "Para criar uma senha", "Para mudar automaticamente pedidos antigos"], "answer": 0, "explanation": "O pedido mantém um registro do valor usado na ocasião da simulação."},
+      {"question": "Quais pedidos entram no faturamento simulado desta aula?", "options": ["Somente os entregues", "Todos os produtos cadastrados", "Somente os cancelados"], "answer": 0, "explanation": "Neste exemplo, o cálculo soma os valores dos pedidos com status entregue."}
     ],
     "summary": "O painel demonstrativo alterna visões sem oferecer segurança real. Liste pedidos, avance seus status, calcule métricas com dados fictícios e permita cadastrar ou editar produtos. Preserve nos pedidos os valores usados no momento da compra simulada."
   },
@@ -253,7 +266,8 @@
       {"question": "Quais pedidos devem aparecer na fila de preparo deste exercício?", "options": ["Em preparação ou prontos", "Apenas entregues", "Todos os produtos do catálogo"], "answer": 0, "explanation": "A fila destaca o que está em preparação ou pronto."},
       {"question": "O laboratório sincroniza dados simulados entre dispositivos?", "options": ["Não", "Sim", "Somente pela cor do painel"], "answer": 0, "explanation": "Os dados ficam neste navegador; dispositivos diferentes precisam de um servidor compartilhado."},
       {"question": "O que precisa ser verificado na entrega?", "options": ["O percurso completo, a acessibilidade e a responsividade", "Somente o título", "Apenas a primeira tela"], "answer": 0, "explanation": "Uma revisão completa percorre as telas, ações e diferentes formas de interação."},
-      {"question": "O protótipo está pronto para processar pagamentos reais?", "options": ["Não", "Sim", "Sim, se tiver animações"], "answer": 0, "explanation": "Pagamentos reais exigem integração e proteção apropriadas no servidor."}
+      {"question": "O protótipo está pronto para processar pagamentos reais?", "options": ["Não", "Sim", "Sim, se tiver animações"], "answer": 0, "explanation": "Pagamentos reais exigem integração e proteção apropriadas no servidor."},
+      {"question": "Que tipo de informação não deve aparecer no painel demonstrativo da cozinha?", "options": ["Endereços e dados pessoais", "Status dos pedidos", "Número fictício do pedido"], "answer": 0, "explanation": "A demonstração não deve exibir endereços ou informações pessoais."}
     ],
     "summary": "O painel de pedidos mostra uma fila e destaca os prontos. Atualize a visão após mudanças; abas normais da mesma origem podem usar o evento storage, mas o laboratório não sincroniza abas ou dispositivos. Entregue um protótipo autoral responsivo, com dados fictícios e limitações claramente documentadas."
   }

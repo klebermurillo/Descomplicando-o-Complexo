@@ -75,12 +75,33 @@ class CourseApiTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertNotIn("answer", module["quiz"][0])
         self.assertEqual(self.request("/api/modules/01-web/summary", token=student)[0], 403)
-        self.assertEqual(self.request("/api/modules/01-web/quiz", {"answers": [1, 0, 1, 0]}, student)[1]["passed"], False)
-        self.assertEqual(self.request("/api/modules/01-web/quiz", {"answers": [0, 0, 1, 0]}, student)[1]["passed"], True)
+        self.assertEqual(self.request("/api/modules/01-web/quiz", {"answers": [0, 0, 1, 0]}, student)[0], 400)
+        status, result = self.request("/api/modules/01-web/quiz", {"answers": [1, 1, 1, 0, 1]}, student)
+        self.assertEqual(status, 200)
+        self.assertFalse(result["passed"])
+        self.assertEqual(result["score"], {"correct": 3, "total": 5})
+        self.assertEqual(result["bestScore"], {"correct": 3, "total": 5})
+        self.assertEqual(self.request("/api/modules/01-web/summary", token=student)[0], 403)
+        status, result = self.request("/api/modules/01-web/quiz", {"answers": [1, 0, 1, 0, 1]}, student)
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["score"], {"correct": 4, "total": 5})
         self.assertEqual(self.request("/api/modules/01-web/summary", token=student)[0], 200)
+        status, result = self.request("/api/modules/01-web/quiz", {"answers": [1, 1, 0, 1, 0]}, student)
+        self.assertFalse(result["passed"])
+        self.assertEqual(result["score"], {"correct": 0, "total": 5})
+        self.assertEqual(result["bestScore"], {"correct": 4, "total": 5})
+        self.assertEqual(self.request("/api/modules/01-web/summary", token=student)[0], 200)
+        status, result = self.request("/api/modules/01-web/quiz", {"answers": [0, 0, 1, 0, 1]}, student)
+        self.assertEqual(result["bestScore"], {"correct": 5, "total": 5})
+        student_modules = self.request("/api/modules", token=student)[1]
+        self.assertEqual(student_modules[0]["bestScore"], {"correct": 5, "total": 5})
+        self.assertIsNone(self.request("/api/modules", token=admin)[1][0]["bestScore"])
         self.assertEqual(self.request("/api/access", {"studentId": 2, "moduleId": "01-web", "enabled": False}, admin)[0], 200)
         self.assertEqual(self.request("/api/modules/01-web/summary", token=student)[0], 403)
-        self.assertEqual(self.request("/api/modules/01-web/quiz", {"answers": [0, 0, 1, 0]}, student)[0], 403)
+        self.assertEqual(self.request("/api/modules/01-web/quiz", {"answers": [0, 0, 1, 0, 1]}, student)[0], 403)
+        self.assertEqual(self.request("/api/access", {"studentId": 2, "moduleId": "01-web", "enabled": True}, admin)[0], 200)
+        self.assertEqual(self.request("/api/modules", token=student)[1][0]["bestScore"], {"correct": 5, "total": 5})
+        self.assertEqual(self.request("/api/modules/01-web/summary", token=student)[0], 200)
         self.assertEqual(self.request("/api/reset-password", {"studentId": 2, "password": "Temporaria1"}, admin)[0], 200)
         self.assertEqual(self.request("/api/me", token=student)[0], 401)
         self.assertEqual(self.request("/api/login", {"email": "vanessatech.reis@gmail.com", "password": "AlunaNova1"})[0], 401)
@@ -105,6 +126,14 @@ class CourseApiTest(unittest.TestCase):
         status, content = self.request("/pratica.js")
         self.assertEqual(status, 200)
         self.assertIn(b"const PRACTICAS", content)
+
+    def test_quizzes_allow_passing_with_one_wrong_answer(self):
+        for module in app.COURSE:
+            with self.subTest(module=module["id"]):
+                self.assertEqual(len(module["quiz"]), 5)
+                for question in module["quiz"]:
+                    self.assertGreaterEqual(len(question["options"]), 2)
+                    self.assertIn(question["answer"], range(len(question["options"])))
 
     def test_login_rate_limit_and_expiry(self):
         with app.connect() as db:
@@ -167,13 +196,14 @@ class CourseApiTest(unittest.TestCase):
             original = next(module for module in modules if module["id"] == "01-web")
             added = next(module for module in modules if module["id"] == "14-painel-tv")
             self.assertTrue(original["available"] and original["completed"])
+            self.assertIsNone(original["bestScore"])
             self.assertFalse(added["available"])
             self.assertEqual(self.request("/api/modules/14-painel-tv", token=student)[0], 403)
             self.assertEqual(self.request("/api/access", {
                 "studentId": 2, "moduleId": "14-painel-tv", "enabled": True
             }, admin)[0], 200)
             self.assertEqual(self.request("/api/modules/14-painel-tv/summary", token=student)[0], 403)
-            result = self.request("/api/modules/14-painel-tv/quiz", {"answers": [0, 0, 0, 0]}, student)
+            result = self.request("/api/modules/14-painel-tv/quiz", {"answers": [0, 0, 0, 0, 0]}, student)
             self.assertTrue(result[1]["passed"])
             self.assertEqual(self.request("/api/modules/14-painel-tv/summary", token=student)[0], 200)
 
