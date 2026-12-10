@@ -25,14 +25,15 @@ function loadApp() {
     document: {querySelector: selector => selector === "#app" ? appElement : navigation, createElement},
     sessionStorage: {getItem: () => null},
     localStorage: {getItem: () => null},
-    window: {addEventListener() {}, removeEventListener() {}, scrollTo() {}},
+    window: {addEventListener() {}, removeEventListener() {}, scrollTo() {}, jspdf: require("../docs/jspdf.umd.min.js")},
     location: {href: "https://example.org/", origin: "https://example.org"},
     URL, clearTimeout
   });
   const practice = fs.readFileSync(path.join(root, "docs/pratica.js"), "utf8");
   const app = fs.readFileSync(path.join(root, "docs/app.js"), "utf8");
   vm.runInContext(`${practice}\n${app}\nglobalThis.exports = {
-    PRACTICAS, practiceSection, modulePage, quizResult, dashboard,
+    PRACTICAS, practiceSection, modulePage, quizResult, dashboard, createSummaryPdf,
+    disablePdf() { window.jspdf = null; },
     setupDashboard(person) { user = person; request = async () => []; },
     setupModule(module, supportsScores = true) {
       user = {email: "aluno@example.org"};
@@ -126,7 +127,21 @@ test("resultado exibe pontuação e mantém acesso ao resumo após nova tentativ
   });
   assert.ok(find(container, node => node.tag === "p" &&
     node.children.includes("Pontuação desta tentativa: 3/5 (60%). Melhor pontuação: 4/5 (80%).")));
-  assert.ok(find(container, node => node.tag === "button" && node.children.includes("Baixar resumo")));
+  assert.ok(find(container, node => node.tag === "button" && node.children.includes("Baixar resumo em PDF")));
+});
+
+test("resumo gera PDF com acentos e paginação para textos longos", async () => {
+  const {createSummaryPdf, disablePdf} = loadApp();
+  const blob = createSummaryPdf(`Descomplicando o Complexo\nMódulo de animações\n\n${"Olá, ação e informação. ".repeat(1200)}`);
+  assert.equal(blob.type, "application/pdf");
+  const pdf = Buffer.from(await blob.arrayBuffer()).toString("latin1");
+  assert.ok(pdf.startsWith("%PDF-"));
+  assert.ok(Number(pdf.match(/\/Count (\d+)/)[1]) > 1);
+  assert.ok(pdf.includes("Módulo de animações"));
+  assert.ok(pdf.includes("Olá, ação e informação."));
+  assert.throws(() => createSummaryPdf("Resumo incompleto"), /resumo recebido é inválido/);
+  disablePdf();
+  assert.throws(() => createSummaryPdf("Marca\nTítulo\nResumo"), /carregar o gerador de PDF/);
 });
 
 test("saudação do administrador é personalizada sem mudar a dos alunos", async () => {

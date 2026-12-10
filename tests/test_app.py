@@ -127,6 +127,11 @@ class CourseApiTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn(b"const PRACTICAS", content)
 
+    def test_pdf_library_is_served_locally(self):
+        status, content = self.request("/jspdf.umd.min.js")
+        self.assertEqual(status, 200)
+        self.assertIn(b"jsPDF", content)
+
     def test_quizzes_allow_passing_with_one_wrong_answer(self):
         for module in app.COURSE:
             with self.subTest(module=module["id"]):

@@ -1,6 +1,6 @@
 # Descomplicando o Complexo
 
-Uma trilha de front-end com 14 módulos, aulas práticas, perguntas com correção e resumos em texto. O projeto final é um **protótipo** de restaurante com cardápio, carrinho, checkout e painéis; autenticação, pagamentos e pedidos reais exigem um servidor próprio.
+Uma trilha de front-end com 14 módulos, aulas práticas, perguntas com correção e resumos em PDF. O projeto final é um **protótipo** de restaurante com cardápio, carrinho, checkout e painéis; autenticação, pagamentos e pedidos reais exigem um servidor próprio.
 
 ## Executar localmente
 
@@ -12,7 +12,7 @@ Requisitos: Python 3 e SQLite 3.24 ou superior, disponíveis na instalação do 
 2. Execute `python3 app.py` e acesse `http://127.0.0.1:8000`.
 3. Entre com uma das contas e altere a senha temporária. No painel **Alunos**, o administrador pode cadastrar alunos, redefinir suas senhas e liberar ou retirar módulos individualmente. Novos alunos começam sem acesso a módulos.
 
-O aluno precisa acertar pelo menos 80% do quiz para concluir o módulo e baixar o resumo. Cada quiz tem cinco perguntas: quatro acertos já são suficientes. A pontuação de cada tentativa aparece no resultado, e a melhor pontuação de cada módulo fica salva na conta e é mostrada na lista de módulos. O progresso e a melhor pontuação permanecem salvos quando o acesso é retirado e voltam a aparecer se o módulo for liberado novamente. Conclusões anteriores são preservadas; como as pontuações antigas não eram registradas, a melhor pontuação aparece após uma nova tentativa.
+O aluno precisa acertar pelo menos 80% do quiz para concluir o módulo e baixar o resumo em PDF. O arquivo é gerado no navegador a partir do resumo autorizado pelo servidor. Cada quiz tem cinco perguntas: quatro acertos já são suficientes. A pontuação de cada tentativa aparece no resultado, e a melhor pontuação de cada módulo fica salva na conta e é mostrada na lista de módulos. O progresso e a melhor pontuação permanecem salvos quando o acesso é retirado e voltam a aparecer se o módulo for liberado novamente. Conclusões anteriores são preservadas; como as pontuações antigas não eram registradas, a melhor pontuação aparece após uma nova tentativa.
 
 Cada módulo também oferece uma atividade opcional para completar código, com correção imediata e possibilidade de consultar a resposta, e um exemplo editável com prévia. Essas práticas não alteram a conclusão já obtida nem substituem o quiz. O código de cada exemplo é salvo separadamente do projeto livre do laboratório, apenas no navegador.
 
@@ -51,6 +51,8 @@ O GitHub Pages hospeda somente a interface em `docs/`. O servidor e o banco fica
 A sessão fica na aba e expira após 12 horas; o sistema não envia e-mails.
 
 Ao atualizar uma instalação existente, atualize `app.py` e `curso.json` no PythonAnywhere e clique em **Reload**, sem substituir `curso.db`. Atualize também os arquivos de `docs/` no GitHub Pages, incluindo `preview.js` e `pratica.js`, para disponibilizar o laboratório e as atividades.
+
+O PDF usa a biblioteca jsPDF distribuída localmente em `docs/`, sem serviço externo. Para atualizar essa cópia, execute `npm ci` e `npm run vendor:pdf`; os arquivos gerados devem ser publicados com o restante de `docs/`.
 
 Se o quiz informar que o servidor precisa de atualização, confirme que **ambos** os arquivos `app.py` e `curso.json` foram enviados à pasta usada pelo WSGI no PythonAnywhere e clique em **Reload** na aba Web. A versão atual tem cinco perguntas por módulo. Preserve `curso.db` e não execute `setup` novamente.
 

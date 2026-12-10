@@ -260,7 +260,7 @@ async function modulePage(id, initialStep = 0) {
         if (practice) content.append(practice);
         if (modules.find(item => item.id === id)?.completed) {
           const feedback = messageBox();
-          content.append(el("div", {class: "panel lesson stack"}, button("Baixar resumo", () => downloadSummary(module.id, feedback)), feedback));
+          content.append(el("div", {class: "panel lesson stack"}, button("Baixar resumo em PDF", () => downloadSummary(module.id, feedback)), feedback));
         }
         content.append(quiz);
       }
@@ -488,15 +488,55 @@ function quizResult(container, module, result) {
     ...review, feedback,
     el("div", {class: "actions"},
       button("Tentar novamente", () => renderQuiz(container, module, 0, Array(module.quiz.length).fill(null)), "secondary"),
-      completed ? button("Baixar resumo", () => downloadSummary(module.id, feedback)) : null)
+      completed ? button("Baixar resumo em PDF", () => downloadSummary(module.id, feedback)) : null)
   ));
+}
+
+function createSummaryPdf(text) {
+  if (!window.jspdf?.jsPDF) throw new Error("Não foi possível carregar o gerador de PDF. Recarregue a página e tente novamente.");
+  const [brand, title, ...content] = text.trim().split(/\r?\n/);
+  const summary = content.join("\n").trim();
+  if (!brand || !title || !summary) throw new Error("Não foi possível gerar o PDF: o resumo recebido é inválido.");
+
+  const pdf = new window.jspdf.jsPDF({unit: "mm", format: "a4"});
+  const margin = 20;
+  const width = pdf.internal.pageSize.getWidth() - 2 * margin;
+  const bottom = pdf.internal.pageSize.getHeight() - 20;
+  let y = margin;
+  function write(value, size, style, color, lineHeight) {
+    pdf.setFont("helvetica", style);
+    pdf.setFontSize(size);
+    pdf.setTextColor(...color);
+    for (const line of pdf.splitTextToSize(value, width)) {
+      if (y > bottom) {
+        pdf.addPage();
+        y = margin;
+      }
+      if (line) pdf.text(line, margin, y);
+      y += lineHeight;
+    }
+  }
+  write(brand, 10, "bold", [66, 83, 110], 6);
+  y += 4;
+  write(title, 20, "bold", [20, 32, 52], 9);
+  y += 7;
+  write(summary, 11, "normal", [40, 50, 64], 6);
+  const pages = pdf.getNumberOfPages();
+  for (let page = 1; page <= pages; page++) {
+    pdf.setPage(page);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(9);
+    pdf.setTextColor(100, 110, 125);
+    pdf.text(`${page} / ${pages}`, margin + width, bottom + 10, {align: "right"});
+  }
+  return pdf.output("blob");
 }
 
 async function downloadSummary(id, feedback) {
   try {
     const text = await request(`/api/modules/${id}/summary`, undefined, true);
-    const url = URL.createObjectURL(new Blob([text], {type: "text/plain;charset=utf-8"}));
-    const link = el("a", {href: url, download: `resumo-${id}.txt`});
+    const url = URL.createObjectURL(createSummaryPdf(text));
+    const link = el("a", {href: url, download: `resumo-${id}.pdf`});
     document.body.append(link);
     link.click();
     link.remove();
