@@ -8,6 +8,7 @@ let user = null;
 let modules = [];
 let activeLab = null;
 let viewVersion = 0;
+const outdatedServerMessage = "A atividade está indisponível porque o servidor precisa ser atualizado. Avise o administrador.";
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -216,7 +217,12 @@ async function modulePage(id, initialStep = 0) {
     if (version !== viewVersion) return;
     const content = el("div", {class: "content"});
     const quiz = el("section", {class: "panel lesson"});
-    renderQuiz(quiz, module, 0, Array(module.quiz.length).fill(null));
+    const saved = modules.find(item => item.id === id);
+    if (!saved || !Object.prototype.hasOwnProperty.call(saved, "bestScore") || module.quiz.length < 5) {
+      quiz.append(el("p", {class: "notice error", role: "alert"}, outdatedServerMessage));
+    } else {
+      renderQuiz(quiz, module, 0, Array(module.quiz.length).fill(null));
+    }
     const practice = PRACTICAS[id] ? practiceSection(module, PRACTICAS[id]) : null;
 
     function showStep(step) {
@@ -456,6 +462,11 @@ function renderQuiz(container, module, index, answers) {
 }
 
 function quizResult(container, module, result) {
+  const validScore = score => score && Number.isInteger(score.correct) && Number.isInteger(score.total) &&
+    score.total > 0 && score.correct >= 0 && score.correct <= score.total;
+  if (!validScore(result.score) || !validScore(result.bestScore)) {
+    throw new Error("Não foi possível verificar a pontuação. O servidor pode precisar de atualização; avise o administrador.");
+  }
   const feedback = messageBox();
   const saved = modules.find(item => item.id === module.id);
   if (saved) {

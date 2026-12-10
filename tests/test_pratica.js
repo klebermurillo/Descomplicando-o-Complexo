@@ -33,7 +33,11 @@ function loadApp() {
   const app = fs.readFileSync(path.join(root, "docs/app.js"), "utf8");
   vm.runInContext(`${practice}\n${app}\nglobalThis.exports = {
     PRACTICAS, practiceSection, modulePage, quizResult,
-    setupModule(module) { user = {email: "aluno@example.org"}; modules = [module]; request = async () => module; }
+    setupModule(module, supportsScores = true) {
+      user = {email: "aluno@example.org"};
+      modules = [supportsScores ? {...module, bestScore: null} : module];
+      request = async () => module;
+    }
   };`, context);
   return {...context.exports, appElement};
 }
@@ -122,4 +126,27 @@ test("resultado exibe pontuação e mantém acesso ao resumo após nova tentativ
   assert.ok(find(container, node => node.tag === "p" &&
     node.children.includes("Pontuação desta tentativa: 3/5 (60%). Melhor pontuação: 4/5 (80%).")));
   assert.ok(find(container, node => node.tag === "button" && node.children.includes("Baixar resumo")));
+});
+
+test("servidor ou curso antigo bloqueia quiz e mostra mensagem clara", async () => {
+  const course = JSON.parse(fs.readFileSync(path.join(root, "curso.json"), "utf8"))[0];
+  for (const [module, supportsScores] of [
+    [course, false],
+    [{...course, quiz: course.quiz.slice(0, 4)}, true]
+  ]) {
+    const {modulePage, setupModule, appElement} = loadApp();
+    setupModule(module, supportsScores);
+    await modulePage(module.id);
+    const selector = find(appElement, node => node.tag === "select");
+    selector.events.change({currentTarget: {value: String(module.lessons.length)}});
+    assert.ok(find(appElement, node => node.role === "alert" &&
+      node.children.some(child => typeof child === "string" && child.includes("servidor precisa ser atualizado"))));
+    assert.equal(find(appElement, node => node.tag === "fieldset"), null);
+  }
+});
+
+test("resposta antiga do servidor não provoca erro técnico ao exibir o resultado", () => {
+  const {quizResult} = loadApp();
+  assert.throws(() => quizResult(createElement("section"), {}, {passed: true, results: []}),
+    /Não foi possível verificar a pontuação/);
 });

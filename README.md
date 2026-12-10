@@ -52,6 +52,8 @@ A sessão fica na aba e expira após 12 horas; o sistema não envia e-mails.
 
 Ao atualizar uma instalação existente, atualize `app.py` e `curso.json` no PythonAnywhere e clique em **Reload**, sem substituir `curso.db`. Atualize também os arquivos de `docs/` no GitHub Pages, incluindo `preview.js` e `pratica.js`, para disponibilizar o laboratório e as atividades.
 
+Se o quiz informar que o servidor precisa de atualização, confirme que **ambos** os arquivos `app.py` e `curso.json` foram enviados à pasta usada pelo WSGI no PythonAnywhere e clique em **Reload** na aba Web. A versão atual tem cinco perguntas por módulo. Preserve `curso.db` e não execute `setup` novamente.
+
 O plano gratuito do PythonAnywhere tem limites e a aplicação precisa ser renovada periodicamente na mesma conta. Ele disponibiliza SQLite, mas não o recomenda para produção: faça backups privados regulares usando o mecanismo de backup do SQLite e acompanhe o uso de espaço. Após cinco senhas incorretas para uma conta, o login dessa conta fica temporariamente bloqueado por até 15 minutos. Até o servidor ser configurado, o site no Pages não conseguirá autenticar pessoas.
 
 O servidor local não oferece HTTPS e **não deve ser exposto diretamente à internet**.
