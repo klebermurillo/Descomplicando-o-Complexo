@@ -32,7 +32,8 @@ function loadApp() {
   const practice = fs.readFileSync(path.join(root, "docs/pratica.js"), "utf8");
   const app = fs.readFileSync(path.join(root, "docs/app.js"), "utf8");
   vm.runInContext(`${practice}\n${app}\nglobalThis.exports = {
-    PRACTICAS, practiceSection, modulePage, quizResult,
+    PRACTICAS, practiceSection, modulePage, quizResult, dashboard,
+    setupDashboard(person) { user = person; request = async () => []; },
     setupModule(module, supportsScores = true) {
       user = {email: "aluno@example.org"};
       modules = [supportsScores ? {...module, bestScore: null} : module];
@@ -126,6 +127,16 @@ test("resultado exibe pontuação e mantém acesso ao resumo após nova tentativ
   assert.ok(find(container, node => node.tag === "p" &&
     node.children.includes("Pontuação desta tentativa: 3/5 (60%). Melhor pontuação: 4/5 (80%).")));
   assert.ok(find(container, node => node.tag === "button" && node.children.includes("Baixar resumo")));
+});
+
+test("saudação do administrador é personalizada sem mudar a dos alunos", async () => {
+  const {dashboard, setupDashboard, appElement} = loadApp();
+  setupDashboard({role: "admin", name: "Administrador"});
+  await dashboard();
+  assert.ok(find(appElement, node => node.tag === "h1" && node.children.includes("Bem-vindo de volta, Murilo Quitzau!")));
+  setupDashboard({role: "student", name: "Aluna"});
+  await dashboard();
+  assert.ok(find(appElement, node => node.tag === "h1" && node.children.includes("Olá, Aluna!")));
 });
 
 test("servidor ou curso antigo bloqueia quiz e mostra mensagem clara", async () => {

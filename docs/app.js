@@ -197,7 +197,8 @@ async function dashboard() {
       grid.append(card);
     });
     app.replaceChildren(
-      el("section", {class: "hero"}, el("p", {class: "eyebrow"}, "Front-end do zero"), el("h1", {}, `Olá, ${user.name}!`),
+      el("section", {class: "hero"}, el("p", {class: "eyebrow"}, "Front-end do zero"),
+        el("h1", {}, user.role === "admin" ? "Bem-vindo de volta, Murilo Quitzau!" : `Olá, ${user.name}!`),
         el("p", {}, "Construa seu conhecimento passo a passo e transforme suas ideias em uma loja na web."),
         el("span", {class: "hero-label"}, "TRILHA PRÁTICA  /  FRONT-END")),
       el("h2", {}, "Sua trilha de aprendizado"),
